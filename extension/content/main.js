@@ -36,6 +36,7 @@
   }
   const onStorage = (changes, area) => {
     if (area !== 'local' || !live()) return;
+    if (Object.keys(changes).every((k) => k === 'pf_learned')) return; // learned memory: no refill
     refreshState().then(() => {
       lastPauseKey = null; // a new profile choice may resolve a mismatch
       PF.memory.flagged = {};
@@ -107,7 +108,7 @@
     if (running) return { status: 'busy', messages: ['A fill is already running.'] };
     running = true;
     try {
-      await refreshState();
+      if (!state) await refreshState();
       const profile = PF.activeProfile(state);
       mode = mode || state.settings.continueMode;
       if (trigger !== 'auto') { PF.memory.flagged = {}; lastPauseKey = null; }
@@ -139,7 +140,7 @@
   let autoTimer = null;
   function scheduleAuto(delay) {
     clearTimeout(autoTimer);
-    autoTimer = setTimeout(autoCheck, delay === undefined ? 600 : delay);
+    autoTimer = setTimeout(autoCheck, delay === undefined ? 200 : delay);
   }
 
   function rowNeedsFill(r, i) {
@@ -274,6 +275,7 @@
         trigger: lastResult.trigger, mode: lastResult.mode, status: lastResult.status,
         ticketCount: lastResult.ticketCount, rowCount: lastResult.rowCount, profileSize: lastResult.profileSize,
         rows: lastResult.rows.map((r) => ({ row: r.index + 1, status: r.status, verified: !!r.verified })),
+        durationMs: lastResult.ms, perf: lastResult.perf,
         messages: lastResult.messages.map(scrub),
       } : null,
     };
@@ -297,5 +299,5 @@
   cleanups.push(() => { try { chrome.runtime.onMessage.removeListener(onMessage); } catch (e) { /* ignore */ } });
   cleanups.push(() => { if (bannerHost) { bannerHost.remove(); bannerHost = null; } });
 
-  refreshState().then(() => scheduleAuto(300));
+  refreshState().then(() => scheduleAuto(50));
 })();

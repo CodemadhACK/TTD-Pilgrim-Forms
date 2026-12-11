@@ -1,4 +1,4 @@
-# Pilgrim Forms 1.0.6
+# Pilgrim Forms 1.0.7
 
 Pilgrim Forms is a Chrome extension (Manifest V3) that fills the TTD **Pilgrim Details** form on any booking that asks for it (Special Entry Darshan / Sri PAT, Srivari darshan and seva, and others). It puts one saved pilgrim in each row, in the order you saved them. In every row it selects that pilgrim's own **Photo ID Proof** (Aadhaar or Passport, chosen per pilgrim in Manage profiles) and enters that pilgrim's own number.
 
@@ -8,7 +8,7 @@ Pilgrim Forms is a Chrome extension (Manifest V3) that fills the TTD **Pilgrim D
 
 ## Install (first time)
 
-1. Unzip `Pilgrim-Forms-1.0.6.zip` into a folder you will keep, for example `Documents/Pilgrim Forms`. Chrome loads the extension from this folder, so don't delete it.
+1. Unzip `Pilgrim-Forms-1.0.7.zip` into a folder you will keep, for example `Documents/Pilgrim Forms`. Chrome loads the extension from this folder, so don't delete it.
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
 3. Click **Load unpacked** and select the unzipped folder (the one that contains `manifest.json`).
 4. Pin the extension from the puzzle-piece menu. The profile page opens on first install.
@@ -55,6 +55,24 @@ Some pages only accept values from a real person. The live Sri PAT page showed t
 After each row, and again at the end, it waits a moment and re-enters anything the page dropped. Real input only ever runs on `https://ttdevasthanams.ap.gov.in` tabs; the background refuses any other tab.
 
 Other choices in the popup and Manage profiles: **Always real keyboard & mouse**, or **Page events only** (fastest, but strict pages drop the values).
+
+## Changes in 1.0.7 — faster
+
+Filling now takes about a second for one ticket and two to four seconds for three. The banner shows the time, for example "Filled and verified 3 of 3 row(s) in 2.3 s."
+
+| Simulated page | 1.0.6 | 1.0.7 |
+|---|---|---|
+| Sri PAT live-style, 1 ticket | 3.8 s | 0.8 s |
+| Sri PAT live-style, 3 tickets | 10.9 s | 2.3 s |
+| Strict page (real typing needed), 1 ticket | 3.8 s | 0.8 s |
+| Strict page + real clicks only, 3 tickets | 19.0 s | 3.6 s |
+| Srivari-style, 3 tickets | 11.0 s | 3.5 s |
+
+How:
+- **Waits end as soon as a value sticks.** Each wait checks the page every 25–30 ms and moves on the moment the value is confirmed, instead of always pausing 0.2–1 s.
+- **Cached page scans.** A scan of the form is reused until the page changes. Typing values doesn't change the page structure, so a whole row is usually filled from one scan.
+- **Memory of what works.** The extension remembers, for 14 days, which typing method and which way of opening dropdowns worked on TTD. Later fields and later fills skip attempts that failed before. Only methods are stored (`pf_learned` in the extension's storage), no personal data.
+- **Quicker start.** Automatic fill starts 0.2 s after Pilgrim Details appears instead of 0.6 s. The saved profile stays loaded in the page instead of being re-read for each fill, and real keyboard input no longer pauses between keys.
 
 ## Changes in 1.0.6
 

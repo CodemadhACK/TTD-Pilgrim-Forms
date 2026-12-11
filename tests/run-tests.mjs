@@ -59,7 +59,7 @@ async function launch(userDir) {
   if (!w) w = await c.waitForEvent('serviceworker');
   // Let the install handler finish its first storage write before tests seed data.
   for (let k = 0; k < 50; k++) {
-    if (await w.evaluate(async () => (await chrome.storage.local.get('pf_schema')).pf_schema === 2)) break;
+    if (await w.evaluate(async () => (await chrome.storage.local.get('pf_schema')).pf_schema >= 2)) break;
     await new Promise((r) => setTimeout(r, 100));
   }
   await new Promise((r) => setTimeout(r, 500));
@@ -76,7 +76,7 @@ async function setStorage(profiles, settings, extra) {
       pf_activeProfileId: 'prof0',
       pf_settings: Object.assign({ autoFill: true, continueMode: 'fillOnly', showBanner: true }, settings || {}),
     };
-    await chrome.storage.local.set(Object.assign(st, extra || {}));
+    await chrome.storage.local.set(Object.assign(st, extra || {})); // (pf_learned cleared above: each test starts without memory)
   }, [profiles, settings || {}, extra || {}]);
 }
 
@@ -269,6 +269,47 @@ async function main() {
     const r = await sw.evaluate(async () => { try { await self.PF_runReal({ id: 1, url: 'https://example.org/x' }, [{ op: 'type', text: 'a' }]); return 'ran'; } catch (e) { return e.message; } });
     assertEq(r, 'not a TTD tab', 'refused');
     checks.push('debugger input only for https://ttdevasthanams.ap.gov.in tabs');
+  });
+
+  /* ---------- Speed (fill time measured by the extension itself) ---------- */
+  async function timedFill(page) {
+    const tabId = await tabIdOfFront(page);
+    return sw.evaluate(async (tabId) => chrome.tabs.sendMessage(tabId, { type: 'PF_FILL', trigger: 'button' }), tabId);
+  }
+  await test('Speed: Sri PAT live-style 1 ticket fills in under 2 s, 3 tickets under 5 s', 'simulated', async (checks) => {
+    for (const n of [1, 3]) {
+      await setStorage([{ name: 'F', pilgrims: P3.slice(0, n) }], { autoFill: false });
+      const page = await open('/spat/pilgrim-details', sriPat({ tickets: n, loadDelayMs: 0, dropdown: 'ttd', ddAlwaysRendered: true, idOptions: ['Aadhaar Card', 'Passport'] }));
+      await page.waitForTimeout(800);
+      const r = await timedFill(page);
+      assert(/Filled and verified/.test(r.messages[0]), r.messages.join(' | '));
+      assert(r.ms < (n === 1 ? 2000 : 5000), `${n} ticket(s) took ${r.ms} ms`);
+      checks.push(`${n} ticket(s): ${(r.ms / 1000).toFixed(2)} s — banner: "${r.messages[0]}"`);
+      await page.close();
+    }
+  });
+
+  await test('Memory: a site that needs real clicks is remembered, so the next fill is faster', 'simulated', async (checks) => {
+    await setStorage([{ name: 'F', pilgrims: P3 }], { autoFill: false });
+    await sw.evaluate(() => chrome.storage.local.remove('pf_learned'));
+    const cfg = sriPat({ tickets: 3, loadDelayMs: 0, dropdown: 'ttd', ddAlwaysRendered: true, strict: true, strictClicks: true, idOptions: ['Aadhaar Card', 'Passport'] });
+    const times = [];
+    for (let k = 0; k < 2; k++) {
+      const page = await open('/spat/pilgrim-details', cfg);
+      await page.waitForTimeout(800);
+      const r = await timedFill(page);
+      assert(/Filled and verified 3 of 3/.test(r.messages[0]), r.messages.join(' | '));
+      const rows = await storeRows(page);
+      P3.forEach((p, i) => assertEq(rows[i], Object.assign(expectRow(p), { idType: 'Aadhaar Card' }), 'row ' + (i + 1)));
+      times.push(r.ms);
+      await page.close();
+      await new Promise((res) => setTimeout(res, 500));
+    }
+    const learned = await sw.evaluate(async () => (await chrome.storage.local.get('pf_learned')).pf_learned);
+    assertEq(learned.pick, 'real', 'learned that dropdowns need real clicks');
+    assert(times[1] <= times[0], `second fill not faster: ${times.join(' ms, ')} ms`);
+    checks.push(`first fill ${(times[0] / 1000).toFixed(2)} s, second fill ${(times[1] / 1000).toFixed(2)} s; remembered: dropdowns need real clicks`);
+    await sw.evaluate(() => chrome.storage.local.remove('pf_learned'));
   });
 
   /* ---------- Not only Sri PAT: Srivari-style forms ---------- */
@@ -855,10 +896,12 @@ wb.save('${xlsxPath}')`]);
         const c = await chromium.launchPersistentContext(prof, { channel: 'chromium', headless: true, args: [`--disable-extensions-except=${extCopy}`, `--load-extension=${extCopy}`] });
         let w = c.serviceWorkers()[0]; if (!w) w = await c.waitForEvent('serviceworker');
         for (let k = 0; k < 50; k++) {
-          if (await w.evaluate(async () => (await chrome.storage.local.get('pf_schema')).pf_schema === 2)) break;
+          if (await w.evaluate(async () => (await chrome.storage.local.get('pf_schema')).pf_schema >= 2)) break;
           await new Promise((r) => setTimeout(r, 100));
         }
         await new Promise((r) => setTimeout(r, 500));
+        for (const p of c.pages()) if (p.url().startsWith('chrome-extension://')) await p.close();
+        await new Promise((r) => setTimeout(r, 300));
         return { c, w };
       };
       let { c, w } = await launchCopy();

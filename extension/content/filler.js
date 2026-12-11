@@ -121,7 +121,6 @@
     setNative(el, value);
     fire(el, 'input', { data: value });
     fire(el, 'change');
-    await sleep(40);
     if (el.value !== value) {
       // Masked or key-driven inputs: type character by character.
       setNative(el, '');
@@ -133,10 +132,8 @@
         fire(el, 'keyup', { key: ch });
       }
       fire(el, 'change');
-      await sleep(40);
     }
     el.blur();
-    await sleep(30);
   }
 
   function chooseNativeSelect(el, matcher) {
@@ -201,7 +198,7 @@
         if (o.length) return o;
         const g = freshChoices(trigger, beforeChoices);
         return g.length ? g : null;
-      }, 700, 80);
+      }, 700, 30);
       if (opts) break;
     }
     if (!opts) { closeMenus(focusEl); return { ok: false, reason: 'no-options' }; }
@@ -209,7 +206,7 @@
     if (!pick) { closeMenus(focusEl); await sleep(100); return { ok: false, reason: 'not-available' }; }
     pick.scrollIntoView({ block: 'nearest' });
     mouseSeq(pick, ['pointerover', 'mouseover', 'pointermove', 'mousemove', 'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']);
-    await sleep(120);
+    await sleep(40);
     if (PF.isRendered(pick) && pick.isConnected && optionsFor(trigger, before).length) {
       // Some menus select on Enter after highlight, others need a close.
       closeMenus(focusEl);
@@ -217,7 +214,7 @@
     if (document.activeElement && document.activeElement !== document.body && typeof document.activeElement.blur === 'function') {
       try { document.activeElement.blur(); } catch (e) { /* ignore */ }
     }
-    await sleep(80);
+    await sleep(20);
     return { ok: true };
   }
 
@@ -287,8 +284,7 @@
       await setText(el, opt.value);
       return { ok: true };
     }
-    el.scrollIntoView({ block: 'center', inline: 'nearest' });
-    await sleep(60);
+    el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     const before = new Set(choiceElements(el));
     const chevron = chevronFor(el);
     const attempts = [
@@ -297,14 +293,16 @@
       () => { el.focus(); fire(el, 'keydown', { key: 'ArrowDown', code: 'ArrowDown' }); },
     ];
     let sawList = false, pick = null;
-    for (const a of attempts) {
+    const order = [learned.open || 0].concat([0, 1, 2].filter((x) => x !== (learned.open || 0)));
+    for (const idx of order) {
+      const a = attempts[idx];
       a();
       pick = await waitFor(() => {
         const fresh = freshChoices(el, before);
         if (fresh.length) sawList = true;
         return fresh.find((e) => matcher(PF.collapse(e.textContent))) || nearbyMatch(el, matcher);
-      }, 900, 100);
-      if (pick || sawList) break;
+      }, 700, 30);
+      if (pick || sawList) { learnOpen(idx); break; }
     }
     if (!pick && hint) {
       // Searchable dropdowns: type the choice to filter the list, then pick it.
@@ -315,7 +313,7 @@
         const fresh = freshChoices(el, before);
         if (fresh.length) sawList = true;
         return fresh.find((e) => matcher(PF.collapse(e.textContent))) || nearbyMatch(el, matcher);
-      }, 1200, 100);
+      }, 1000, 30);
       if (!pick) { setNative(el, ''); fire(el, 'input', { inputType: 'deleteContentBackward' }); }
     }
     if (!pick) {
@@ -326,9 +324,8 @@
     }
     pick.scrollIntoView({ block: 'nearest' });
     mouseSeq(pick, ['pointerover', 'mouseover', 'pointermove', 'mousemove', 'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']);
-    await sleep(150);
+    await sleep(40);
     try { el.blur(); } catch (e) { /* ignore */ }
-    await sleep(120);
     return { ok: true };
   }
 
@@ -340,16 +337,47 @@
   /*   real    – real keyboard & mouse through the Chrome debugger,     */
   /*             indistinguishable from a person (TTD tabs only)        */
   /* ------------------------------------------------------------------ */
-  let TEXT_METHODS = ['editing', 'real'];
-  let PICK_METHODS = ['events', 'real'];
-  let realUsed = false;
-
-  function setInputMethod(m) {
-    if (m === 'events') { TEXT_METHODS = ['events']; PICK_METHODS = ['events']; }
-    else if (m === 'real') { TEXT_METHODS = ['real']; PICK_METHODS = ['real']; }
-    else { TEXT_METHODS = ['editing', 'real']; PICK_METHODS = ['events', 'real']; }
+  /* Learned memory ("what works on this site"), kept in chrome.storage.local as pf_learned for
+   * 14 days. In Automatic mode the method that last worked is tried first, so later fields and
+   * later fills skip slow attempts that failed before. No personal data is stored here. */
+  const LEARN_TTL = 14 * 24 * 3600 * 1000;
+  const freshLearned = () => ({ text: null, pick: null, open: 0, at: 0 });
+  let learned = freshLearned();
+  let learnTimer = null;
+  PF.loadLearned = async function () {
+    try {
+      const r = await chrome.storage.local.get('pf_learned');
+      const l = r && r.pf_learned;
+      learned = l && Date.now() - (l.at || 0) < LEARN_TTL ? Object.assign(freshLearned(), l) : freshLearned();
+    } catch (e) { /* keep defaults */ }
+  };
+  function persistLearned() {
+    clearTimeout(learnTimer);
+    learnTimer = setTimeout(() => { try { chrome.storage.local.set({ pf_learned: learned }); } catch (e) { /* ignore */ } }, 300);
   }
-  const canEscalate = () => PICK_METHODS.includes('real');
+  function remember(kind, method) {
+    if (inputMode !== 'auto' || learned[kind] === method) return;
+    learned[kind] = method; learned.at = Date.now(); persistLearned();
+  }
+  function learnOpen(idx) {
+    if (idx < 0 || learned.open === idx) return;
+    learned.open = idx; learned.at = Date.now(); persistLearned();
+  }
+
+  let inputMode = 'auto';
+  let realUsed = false;
+  function setInputMethod(m) { inputMode = m === 'events' || m === 'real' ? m : 'auto'; }
+  function textMethods() {
+    if (inputMode === 'events') return ['events'];
+    if (inputMode === 'real') return ['real'];
+    return learned.text === 'real' ? ['real', 'editing'] : ['editing', 'real'];
+  }
+  function pickMethods() {
+    if (inputMode === 'events') return ['events'];
+    if (inputMode === 'real') return ['real'];
+    return learned.pick === 'real' ? ['real', 'events'] : ['events', 'real'];
+  }
+  const canEscalate = () => inputMode !== 'events';
 
   function hitsElement(el, x, y) {
     const hit = document.elementFromPoint(x, y);
@@ -361,9 +389,12 @@
     return !!(box && box.contains(hit) && box.querySelectorAll('input,select,textarea').length <= 1);
   }
   async function pointFor(el) {
-    el.scrollIntoView({ block: 'center', inline: 'nearest' });
-    await sleep(90);
-    const r = el.getBoundingClientRect();
+    let r = el.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > window.innerHeight || r.left < 0 || r.right > window.innerWidth) {
+      el.scrollIntoView({ block: 'center', inline: 'nearest' });
+      await sleep(40);
+      r = el.getBoundingClientRect();
+    }
     for (const fx of [0.5, 0.25, 0.75, 0.1]) {
       const x = Math.round(r.left + r.width * fx), y = Math.round(r.top + r.height / 2);
       if (hitsElement(el, x, y)) return { x, y };
@@ -383,7 +414,7 @@
       if (!p) throw new Error('field is covered');
       let res = await realSend([{ op: 'click', x: p.x, y: p.y }]);
       if (res.attachedNow) {
-        await sleep(500); // Chrome's debugging bar can shift the page; measure again
+        await sleep(300); // Chrome's debugging bar can shift the page; measure again
         p = await pointFor(el);
         if (!p) throw new Error('field is covered');
         await realSend([{ op: 'click', x: p.x, y: p.y }]);
@@ -404,9 +435,7 @@
   async function typeWith(el, value, method) {
     if (method === 'real') {
       await PF.real.type(el, value);
-      await sleep(60);
       try { el.blur(); } catch (e) { /* ignore */ }
-      await sleep(40);
       return;
     }
     if (method === 'editing') {
@@ -415,10 +444,8 @@
       try { el.select(); } catch (e) { /* number inputs */ }
       let ok = false;
       try { ok = document.execCommand('insertText', false, value); } catch (e) { ok = false; }
-      await sleep(40);
       if (!ok) { await setText(el, value); return; }
       el.blur();
-      await sleep(30);
       return;
     }
     await setText(el, value);
@@ -430,7 +457,7 @@
     const clickTarget = f.kind === 'comboInput' ? PF.controlWrapper(f) : f.el;
     closeMenus(anchor);
     try { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); } catch (e) { /* ignore */ }
-    await sleep(250);
+    await sleep(60);
     const before = new Set(choiceElements(anchor));
     const beforeOpts = new Set(visibleOptions());
     const findPick = () => {
@@ -440,12 +467,12 @@
     const sawAny = () => optionsFor(clickTarget, beforeOpts).length > 0 || freshChoices(anchor, before).length > 0;
     let typed = false;
     await PF.real.click(clickTarget);
-    let pick = await waitFor(findPick, 1200, 100);
-    if (!pick) { await PF.real.key('ArrowDown'); pick = await waitFor(findPick, 900, 100); }
+    let pick = await waitFor(findPick, 1000, 30);
+    if (!pick) { await PF.real.key('ArrowDown'); pick = await waitFor(findPick, 800, 30); }
     if (!pick && hint && (f.kind === 'textDropdown' || f.kind === 'comboInput')) {
       await PF.real.type(f.el, hint);
       typed = true;
-      pick = await waitFor(findPick, 1200, 100);
+      pick = await waitFor(findPick, 1000, 30);
     }
     if (!pick) {
       const saw = sawAny();
@@ -455,9 +482,8 @@
       return { ok: false, reason: saw ? 'not-available' : 'no-options' };
     }
     await PF.real.click(pick);
-    await sleep(200);
+    await sleep(50);
     try { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); } catch (e) { /* ignore */ }
-    await sleep(120);
     return { ok: true };
   }
 
@@ -497,7 +523,7 @@
   /** Sets one field, escalating through the input methods until the value sticks. */
   async function fieldStep(i, type, target, matcher, hint, methods) {
     const isPick = type === 'gender' || type === 'idType';
-    methods = methods || (isPick ? PICK_METHODS : TEXT_METHODS);
+    methods = methods || (isPick ? pickMethods() : textMethods());
     let lastReason = 'did-not-stick';
     for (const m of methods) {
       const row = getRow(i);
@@ -520,13 +546,15 @@
         lastReason = 'real-failed:' + (e && e.message ? e.message : 'error');
         continue;
       }
-      await sleep(isPick ? 300 : 200);
+      // Give the page a moment to react (validation message, re-render), then move on as soon as it sticks.
+      await sleep(isPick ? 60 : 30);
+      await waitFor(() => { const x = getRow(i); return x && x.fields[type] && sameValue(type, readField(x.fields[type]), target) && !fieldError(x.fields[type]); }, isPick ? 350 : 200, 25);
       const rr = getRow(i);
       if (globalThis.__PF_DEBUG && !(rr && rr.fields[type] && sameValue(type, readField(rr.fields[type]), target))) console.log('PF field', i, type, m, 'not stuck, value=', rr && rr.fields[type] ? readField(rr.fields[type]).length : 'none');
       if (rr && rr.fields[type] && sameValue(type, readField(rr.fields[type]), target)) {
         const err = fieldError(rr.fields[type]);
         if (globalThis.__PF_DEBUG) console.log('PF field', i, type, m, err ? 'error:' + err : 'ok');
-        if (!err) return { ok: true, method: m };
+        if (!err) { remember(isPick ? 'pick' : 'text', m); return { ok: true, method: m }; }
         lastReason = 'page-error:' + err;
         if (m !== methods[methods.length - 1]) {
           // Clear what the page did not accept before trying the next method.
@@ -556,7 +584,7 @@
   PF.pilgrimRows = pilgrimRows;
 
   function getRow(i) {
-    const s = PF.scan();
+    const s = PF.scan({ light: true });
     return pilgrimRows(s)[i] || null;
   }
 
@@ -659,9 +687,8 @@
       }
     }
     // 2. Verify the selection persists.
-    await sleep(250);
-    const stays = await waitFor(() => { const rr = getRow(i); return rr && rr.fields.idType && canonIdType(readField(rr.fields.idType)) === want ? rr : null; }, 1500, 100);
-    await sleep(350);
+    const stays = await waitFor(() => { const rr = getRow(i); return rr && rr.fields.idType && canonIdType(readField(rr.fields.idType)) === want ? rr : null; }, 900, 25);
+    await sleep(120);
     const stays2 = getRow(i);
     if (!stays || !stays2 || !stays2.fields.idType || canonIdType(readField(stays2.fields.idType)) !== want) {
       res.status = 'failed';
@@ -675,7 +702,7 @@
       const rr = getRow(i);
       const nf = rr && rr.fields.idNumber;
       return nf && PF.isEnabled(nf.el) ? rr : null;
-    }, 6000, 120);
+    }, 6000, 30);
     if (!numRow) {
       res.status = 'failed';
       res.messages.push(rowMessage(i, `Photo ID Number field did not become available after choosing ${wantLabel}.`));
@@ -714,7 +741,7 @@
 
   /** Re-enters values the page dropped after they were filled, using real keyboard & mouse. */
   async function repairRow(i, pilgrim) {
-    await sleep(600);
+    await sleep(200);
     let v = verifyRow(i, pilgrim);
     if (v.ok) return true;
     const targets = targetsFor(pilgrim);
@@ -731,17 +758,17 @@
         // Text is visible but the page says it is missing/invalid: retype it for real.
         try { await typeWith(f.el, '', 'editing'); } catch (e) { /* ignore */ }
       }
-      if (t === 'idType') await fieldStep(i, t, targets.idType, (txt) => ID_OPTION_RE[targets.idType].test(PF.collapse(txt)), ID_LABEL[targets.idType], methods || PICK_METHODS);
-      else if (t === 'gender') await fieldStep(i, t, targets.gender, (txt) => canonGender(txt) === targets.gender, targets.gender, methods || PICK_METHODS);
+      if (t === 'idType') await fieldStep(i, t, targets.idType, (txt) => ID_OPTION_RE[targets.idType].test(PF.collapse(txt)), ID_LABEL[targets.idType], methods || pickMethods());
+      else if (t === 'gender') await fieldStep(i, t, targets.gender, (txt) => canonGender(txt) === targets.gender, targets.gender, methods || pickMethods());
       else {
-        if (t === 'idNumber') await waitFor(() => { const rr = getRow(i); return rr && rr.fields.idNumber && PF.isEnabled(rr.fields.idNumber.el); }, 4000, 120);
-        await fieldStep(i, t, targets[t], null, null, methods || TEXT_METHODS);
+        if (t === 'idNumber') await waitFor(() => { const rr = getRow(i); return rr && rr.fields.idNumber && PF.isEnabled(rr.fields.idNumber.el); }, 4000, 30);
+        await fieldStep(i, t, targets[t], null, null, methods || textMethods());
       }
-      await sleep(200);
+      await sleep(60);
       v = verifyRow(i, pilgrim);
       if (v.ok) return true;
     }
-    await sleep(400);
+    await sleep(100);
     return verifyRow(i, pilgrim).ok;
   }
 
@@ -825,7 +852,15 @@
   /* ------------------------------------------------------------------ */
   PF.fillForm = async function fillForm(opts) {
     setInputMethod(opts.inputMethod);
-    try { return await fillFormInner(opts); } finally { await PF.real.end(); }
+    const t0 = performance.now();
+    await PF.loadLearned();
+    PF.perf = { scans: 0, scanMs: 0 };
+    let result;
+    try { result = await fillFormInner(opts); } finally { await PF.real.end(); }
+    result.ms = Math.round(performance.now() - t0);
+    if (result.messages.length && /^Filled/.test(result.messages[0])) result.messages[0] = result.messages[0].replace(/\.$/, ` in ${(result.ms / 1000).toFixed(1)} s.`);
+    result.perf = { scans: PF.perf.scans, scanMs: Math.round(PF.perf.scanMs) };
+    return result;
   };
   async function fillFormInner(opts) {
     const mode = opts.mode === 'autoContinue' ? 'autoContinue' : 'fillOnly';
@@ -860,9 +895,9 @@
         const complete = rows.filter((r) => r.complete).length;
         if (x.ticketCount && complete >= x.ticketCount && complete === rows.length) return x;
         if (complete !== last) { last = complete; stableSince = Date.now(); return null; }
-        if (!x.ticketCount && complete === rows.length && Date.now() - stableSince >= 700) return x;
+        if (!x.ticketCount && complete === rows.length && Date.now() - stableSince >= 350) return x;
         return null;
-      }, opts.waitRows || 10000, 150);
+      }, opts.waitRows || 10000, 60);
     };
     s = (await settle()) || PF.scan();
     const rows = pilgrimRows(s);
@@ -907,7 +942,7 @@
 
     // Final verification of every row; rows filled earlier get one more repair pass,
     // since filling later rows can make the page re-render earlier ones.
-    await sleep(300);
+    await sleep(120);
     for (const r of result.rows) {
       if (r.status === 'filled' && !verifyRow(r.index, profile.pilgrims[r.index]).ok) await repairRow(r.index, profile.pilgrims[r.index]);
     }

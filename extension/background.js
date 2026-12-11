@@ -91,7 +91,7 @@ async function runReal(tab, ops) {
     if (op.op === 'click') {
       await cdp(tabId, 'Input.dispatchMouseEvent', { type: 'mouseMoved', x: op.x, y: op.y });
       await cdp(tabId, 'Input.dispatchMouseEvent', { type: 'mousePressed', x: op.x, y: op.y, button: 'left', buttons: 1, clickCount: 1 });
-      await pause(30);
+      await pause(8);
       await cdp(tabId, 'Input.dispatchMouseEvent', { type: 'mouseReleased', x: op.x, y: op.y, button: 'left', buttons: 0, clickCount: 1 });
     } else if (op.op === 'clear') {
       const mod = /Mac/i.test(navigator.platform || navigator.userAgent) ? 4 : 2; // Cmd on Mac, Ctrl elsewhere
@@ -99,7 +99,7 @@ async function runReal(tab, ops) {
       await cdp(tabId, 'Input.dispatchKeyEvent', { type: 'keyUp', key: 'a', code: 'KeyA', windowsVirtualKeyCode: 65, nativeVirtualKeyCode: 65, modifiers: mod });
       await realKey(tabId, 'Backspace');
     } else if (op.op === 'type') {
-      for (const ch of String(op.text)) { await realChar(tabId, ch); await pause(12); }
+      for (const ch of String(op.text)) await realChar(tabId, ch);
     } else if (op.op === 'key') {
       await realKey(tabId, op.key);
     }

@@ -454,7 +454,32 @@
   /* ------------------------------------------------------------------ */
   /* Public: scan                                                       */
   /* ------------------------------------------------------------------ */
-  PF.scan = function scan() {
+  /* Scan cache: a scan is reused until the page's DOM changes (or 800 ms pass, for layout-only
+   * changes). Values typed into inputs don't change the DOM, so filling a row reuses one scan. */
+  let domVersion = 0;
+  const domObserver = new MutationObserver((recs) => { if (recs.some((r) => !(r.target.closest && r.target.closest('[data-pf-ui]')))) domVersion++; });
+  try { domObserver.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true }); } catch (e) { /* ignore */ }
+  let cache = null;
+  function currentVersion() {
+    const pending = domObserver.takeRecords();
+    if (pending.some((r) => !(r.target.closest && r.target.closest('[data-pf-ui]')))) domVersion++;
+    return domVersion;
+  }
+  PF.invalidateScan = () => { cache = null; };
+  /** Full scan (rows + page context). opts.light = rows only (used while filling). */
+  PF.scan = function scan(opts) {
+    const light = !!(opts && opts.light);
+    const v = currentVersion();
+    const now = performance.now();
+    if (cache && cache.v === v && now - cache.at < 800 && (light || !cache.light)) return cache.result;
+    const _t = now;
+    try {
+      const result = scanInner(light);
+      cache = { v, at: performance.now(), light, result };
+      return result;
+    } finally { if (PF.perf) { PF.perf.scans++; PF.perf.scanMs += performance.now() - _t; } }
+  };
+  function scanInner(light) {
     const controls = collectControls(document);
     const allEls = controls.map((c) => c.el);
     const fields = [];
@@ -465,6 +490,7 @@
       else unclassified.push(c);
     });
     const { rows, anchorType, counts } = buildRows(fields);
+    if (light) return { at: Date.now(), light: true, controlsTotal: controls.length, fields, counts, anchorType, rows, isPilgrimForm: rows.some((r) => r.complete) };
     const guards = pageGuards();
     const ticketCount = findTicketCount();
     const completeRows = rows.filter((r) => r.complete);
@@ -483,7 +509,7 @@
       guards,
       excluded: guards.excludedReasons.length > 0,
     };
-  };
+  }
 
   PF.FIELD_TYPES = FIELD_TYPES;
   PF.CORE_TYPES = CORE_TYPES;

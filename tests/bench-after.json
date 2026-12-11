@@ -1,0 +1,87 @@
+[
+  {
+    "label": "Sri PAT live-style, 1 ticket",
+    "runs": [
+      {
+        "ms": 830,
+        "ok": true,
+        "scans": 6,
+        "scanMs": 3
+      },
+      {
+        "ms": 825,
+        "ok": true,
+        "scans": 6,
+        "scanMs": 3
+      }
+    ]
+  },
+  {
+    "label": "Sri PAT live-style, 3 tickets",
+    "runs": [
+      {
+        "ms": 2288,
+        "ok": true,
+        "scans": 16,
+        "scanMs": 14
+      },
+      {
+        "ms": 2366,
+        "ok": true,
+        "scans": 16,
+        "scanMs": 17
+      }
+    ]
+  },
+  {
+    "label": "Strict page (real typing needed), 1 ticket",
+    "runs": [
+      {
+        "ms": 826,
+        "ok": true,
+        "scans": 6,
+        "scanMs": 4
+      },
+      {
+        "ms": 862,
+        "ok": true,
+        "scans": 6,
+        "scanMs": 4
+      }
+    ]
+  },
+  {
+    "label": "Strict page + real clicks only, 3 tickets",
+    "runs": [
+      {
+        "ms": 3808,
+        "ok": true,
+        "scans": 18,
+        "scanMs": 16
+      },
+      {
+        "ms": 3367,
+        "ok": true,
+        "scans": 16,
+        "scanMs": 14
+      }
+    ]
+  },
+  {
+    "label": "Srivari-style, 3 tickets",
+    "runs": [
+      {
+        "ms": 3442,
+        "ok": true,
+        "scans": 16,
+        "scanMs": 22
+      },
+      {
+        "ms": 3472,
+        "ok": true,
+        "scans": 16,
+        "scanMs": 22
+      }
+    ]
+  }
+]
