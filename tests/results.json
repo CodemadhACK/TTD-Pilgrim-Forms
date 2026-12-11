@@ -1,0 +1,733 @@
+{
+  "consoleErrors": [],
+  "browser": "Chromium 158.0.8127.107 (headless, Playwright)",
+  "ranAt": "2026-12-11T04:36:47.662Z",
+  "passed": 51,
+  "failed": 0,
+  "results": [
+    {
+      "name": "Sri PAT live-style dropdowns (text input + plain list, \"Aadhaar Card\"), 1 ticket: auto-fill",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 7447,
+      "checks": [
+        "row 1: name, age, gender, Photo ID Proof = \"Aadhaar Card\", 12-digit number"
+      ]
+    },
+    {
+      "name": "Sri PAT live-style dropdowns, 1 ticket: Fill only button",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 14063,
+      "checks": [
+        "popup: Rows recognised 1 · profile has 1"
+      ]
+    },
+    {
+      "name": "Sri PAT live-style dropdowns, 3 tickets, Photo Id Number disabled until a proof is chosen",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 14576,
+      "checks": [
+        "15 values correct; 3 separate \"Aadhaar Card\" selections; 3 distinct numbers"
+      ]
+    },
+    {
+      "name": "Sri PAT live-style dropdowns with only Passport offered → row untouched",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 5031,
+      "checks": [
+        "Passport never chosen; row left untouched"
+      ]
+    },
+    {
+      "name": "Strict Sri PAT page (keeps only real typing): 1 ticket — text values stay after the form redraws",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 8944,
+      "checks": [
+        "page recorded all 5 values (it ignores script-generated typing)"
+      ]
+    },
+    {
+      "name": "Strict Sri PAT page, list items accept only real clicks: 3 tickets",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 24113,
+      "checks": [
+        "15 values recorded by the page; dropdown choices made with real clicks"
+      ]
+    },
+    {
+      "name": "Strict page, \"Always real keyboard & mouse\": fills, then releases Chrome's debugger",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 10069,
+      "checks": [
+        "all 5 values typed/clicked with real input; debugger released right after"
+      ]
+    },
+    {
+      "name": "Strict page with \"Page events only\": values are dropped (shows why the new methods are needed)",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 5622,
+      "checks": [
+        "page-events typing is rejected and reported: Filled 0 of 1 row(s); review the rows listed below. / Row 1 — Photo ID Number: the page shows \"Photo Id Number cannot be empty\"."
+      ]
+    },
+    {
+      "name": "Real keyboard & mouse refuses non-TTD tabs",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 12,
+      "checks": [
+        "debugger input only for https://ttdevasthanams.ap.gov.in tabs"
+      ]
+    },
+    {
+      "name": "Srivari Darshan (different labels, \"No. of Persons\", Pilgrim 1/2/3 titles, extra Mobile/State fields) 3 tickets",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 14585,
+      "checks": [
+        "15 pilgrim values correct; Mobile Number and State left untouched",
+        "popup: service \"Srivari Darshan\", tickets 3 (from \"No. of Persons\"), 3 rows"
+      ]
+    },
+    {
+      "name": "Srivari Darshan 2 tickets with mixed proofs: pilgrim 1 Aadhaar, pilgrim 2 Passport",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 11016,
+      "checks": [
+        "row 1: Aadhaar Card + 12 digits; row 2: Passport + passport number"
+      ]
+    },
+    {
+      "name": "Sri PAT: pilgrim saved with Passport but the form offers only Aadhaar → row untouched",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 4989,
+      "checks": [
+        "Aadhaar not substituted; row untouched"
+      ]
+    },
+    {
+      "name": "Manage profiles: Photo ID Proof per pilgrim; switching keeps both numbers",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 1549,
+      "checks": [
+        "Photo ID Proof dropdown (Aadhaar, Passport); each proof keeps its own number when switching"
+      ]
+    },
+    {
+      "name": "Sri PAT live-style dropdown hidden by clipping (max-height 0) instead of transparency",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 14475,
+      "checks": [
+        "15 values correct"
+      ]
+    },
+    {
+      "name": "Sri PAT (MUI) 1 ticket: auto-fills on open after the page loads",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 7397,
+      "checks": [
+        "row 1 name = \"Sita Ramaiah\"",
+        "row 1 age = \"68\"",
+        "row 1 gender = \"Female\"",
+        "row 1 idType = \"Aadhaar\"",
+        "row 1 idNumber = 000011112222",
+        "popup: {\"ttd\":\"Detected\",\"form\":\"Found\",\"service\":\"Special Entry Darshan (Sri PAT)\",\"tickets\":\"1\",\"rows\":\"1 · profile has 1\"}",
+        "Continue not clicked"
+      ]
+    },
+    {
+      "name": "Sri PAT (MUI) 1 ticket: Fill only button with auto-fill off",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 6305,
+      "checks": [
+        "row 1 name = \"Sita Ramaiah\"",
+        "row 1 age = \"68\"",
+        "row 1 gender = \"Female\"",
+        "row 1 idType = \"Aadhaar\"",
+        "row 1 idNumber = 000011112222"
+      ]
+    },
+    {
+      "name": "URL is ignored: Sri PAT form at an address containing payment/profile/login still fills",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 7285,
+      "checks": [
+        "row 1 name = \"Sita Ramaiah\"",
+        "row 1 age = \"68\"",
+        "row 1 gender = \"Female\"",
+        "row 1 idType = \"Aadhaar\"",
+        "row 1 idNumber = 000011112222",
+        "address words had no effect; detection used visible fields only"
+      ]
+    },
+    {
+      "name": "Sri PAT (MUI) 3 tickets, one grid per pilgrim, Passport listed first",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 13749,
+      "checks": [
+        "row 1 name = \"Ravi Kumar\"",
+        "row 1 age = \"45\"",
+        "row 1 gender = \"Male\"",
+        "row 1 idType = \"Aadhaar\"",
+        "row 1 idNumber = 012345678901",
+        "row 2 name = \"Lakshmi Devi\"",
+        "row 2 age = \"41\"",
+        "row 2 gender = \"Female\"",
+        "row 2 idType = \"Aadhaar\"",
+        "row 2 idNumber = 098765432109",
+        "row 3 name = \"Arjun Rao\"",
+        "row 3 age = \"17\"",
+        "row 3 gender = \"Male\"",
+        "row 3 idType = \"Aadhaar\"",
+        "row 3 idNumber = 102938475610"
+      ]
+    },
+    {
+      "name": "Sri PAT (MUI) 3 tickets, all 15 fields in one flat grid",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 13858,
+      "checks": [
+        "row 1 name = \"Ravi Kumar\"",
+        "row 1 age = \"45\"",
+        "row 1 gender = \"Male\"",
+        "row 1 idType = \"Aadhaar\"",
+        "row 1 idNumber = 012345678901",
+        "row 2 name = \"Lakshmi Devi\"",
+        "row 2 age = \"41\"",
+        "row 2 gender = \"Female\"",
+        "row 2 idType = \"Aadhaar\"",
+        "row 2 idNumber = 098765432109",
+        "row 3 name = \"Arjun Rao\"",
+        "row 3 age = \"17\"",
+        "row 3 gender = \"Male\"",
+        "row 3 idType = \"Aadhaar\"",
+        "row 3 idNumber = 102938475610",
+        "ticket count 3 read from column layout"
+      ]
+    },
+    {
+      "name": "Sri PAT (MUI Autocomplete dropdowns) 3 tickets, Photo Id Number disabled until a proof is chosen",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 13720,
+      "checks": [
+        "row 1 name = \"Ravi Kumar\"",
+        "row 1 age = \"45\"",
+        "row 1 gender = \"Male\"",
+        "row 1 idType = \"Aadhaar\"",
+        "row 1 idNumber = 012345678901",
+        "row 2 name = \"Lakshmi Devi\"",
+        "row 2 age = \"41\"",
+        "row 2 gender = \"Female\"",
+        "row 2 idType = \"Aadhaar\"",
+        "row 2 idNumber = 098765432109",
+        "row 3 name = \"Arjun Rao\"",
+        "row 3 age = \"17\"",
+        "row 3 gender = \"Male\"",
+        "row 3 idType = \"Aadhaar\"",
+        "row 3 idNumber = 102938475610"
+      ]
+    },
+    {
+      "name": "1 ticket: native selects, auto-fill, 5 fields, Continue untouched",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 5217,
+      "checks": [
+        "row 1 name = \"Sita Ramaiah\"",
+        "row 1 age = \"68\"",
+        "row 1 gender = \"Female\"",
+        "row 1 idType = \"Aadhaar\"",
+        "row 1 idNumber = 000011112222",
+        "Continue not clicked"
+      ]
+    },
+    {
+      "name": "3 tickets: custom dropdown (Passport first), floating Name label, ID number disabled until Aadhaar — all 15 values",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 14287,
+      "checks": [
+        "row 1 name = \"Ravi Kumar\"",
+        "row 1 age = \"45\"",
+        "row 1 gender = \"Male\"",
+        "row 1 idType = \"Aadhaar\"",
+        "row 1 idNumber = 012345678901",
+        "row 2 name = \"Lakshmi Devi\"",
+        "row 2 age = \"41\"",
+        "row 2 gender = \"Female\"",
+        "row 2 idType = \"Aadhaar\"",
+        "row 2 idNumber = 098765432109",
+        "row 3 name = \"Arjun Rao\"",
+        "row 3 age = \"17\"",
+        "row 3 gender = \"Male\"",
+        "row 3 idType = \"Aadhaar\"",
+        "row 3 idNumber = 102938475610",
+        "3 separate Aadhaar selections; 3 distinct numbers; leading zeros kept",
+        "Continue not clicked"
+      ]
+    },
+    {
+      "name": "Unfamiliar route, no service name, no ticket count, step change without URL change",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 16797,
+      "checks": [
+        "URL did not change between steps",
+        "row 1 name = \"Ravi Kumar\"",
+        "row 1 age = \"45\"",
+        "row 1 gender = \"Male\"",
+        "row 1 idType = \"Aadhaar\"",
+        "row 1 idNumber = 012345678901",
+        "row 2 name = \"Lakshmi Devi\"",
+        "row 2 age = \"41\"",
+        "row 2 gender = \"Female\"",
+        "row 2 idType = \"Aadhaar\"",
+        "row 2 idNumber = 098765432109",
+        "row 3 name = \"Arjun Rao\"",
+        "row 3 age = \"17\"",
+        "row 3 gender = \"Male\"",
+        "row 3 idType = \"Aadhaar\"",
+        "row 3 idNumber = 102938475610"
+      ]
+    },
+    {
+      "name": "Delayed rows: 3 tickets rendered one by one (900 ms apart)",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 16680,
+      "checks": [
+        "row 1 name = \"Ravi Kumar\"",
+        "row 1 age = \"45\"",
+        "row 1 gender = \"Male\"",
+        "row 1 idType = \"Aadhaar\"",
+        "row 1 idNumber = 012345678901",
+        "row 2 name = \"Lakshmi Devi\"",
+        "row 2 age = \"41\"",
+        "row 2 gender = \"Female\"",
+        "row 2 idType = \"Aadhaar\"",
+        "row 2 idNumber = 098765432109",
+        "row 3 name = \"Arjun Rao\"",
+        "row 3 age = \"17\"",
+        "row 3 gender = \"Male\"",
+        "row 3 idType = \"Aadhaar\"",
+        "row 3 idNumber = 102938475610"
+      ]
+    },
+    {
+      "name": "react-select-style dropdowns; Photo ID Number appears only after choosing Aadhaar",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 12054,
+      "checks": [
+        "row 1 name = \"Ravi Kumar\"",
+        "row 1 age = \"45\"",
+        "row 1 gender = \"Male\"",
+        "row 1 idType = \"Aadhaar\"",
+        "row 1 idNumber = 012345678901",
+        "row 2 name = \"Lakshmi Devi\"",
+        "row 2 age = \"41\"",
+        "row 2 gender = \"Female\"",
+        "row 2 idType = \"Aadhaar\"",
+        "row 2 idNumber = 098765432109",
+        "row 3 name = \"Arjun Rao\"",
+        "row 3 age = \"17\"",
+        "row 3 gender = \"Male\"",
+        "row 3 idType = \"Aadhaar\"",
+        "row 3 idNumber = 102938475610"
+      ]
+    },
+    {
+      "name": "Table layout: column headers only, no field labels",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 10394,
+      "checks": [
+        "row 1 name = \"Ravi Kumar\"",
+        "row 1 age = \"45\"",
+        "row 1 gender = \"Male\"",
+        "row 1 idType = \"Aadhaar\"",
+        "row 1 idNumber = 012345678901",
+        "row 2 name = \"Lakshmi Devi\"",
+        "row 2 age = \"41\"",
+        "row 2 gender = \"Female\"",
+        "row 2 idType = \"Aadhaar\"",
+        "row 2 idNumber = 098765432109",
+        "row 3 name = \"Arjun Rao\"",
+        "row 3 age = \"17\"",
+        "row 3 gender = \"Male\"",
+        "row 3 idType = \"Aadhaar\"",
+        "row 3 idNumber = 102938475610"
+      ]
+    },
+    {
+      "name": "Aadhaar option text variants (\"PASSPORT\", \"aadhar card\")",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 14250,
+      "checks": [
+        "selected \"aadhar card\" in all 3 rows"
+      ]
+    },
+    {
+      "name": "Profile size mismatch: 3 tickets, profile with 2 pilgrims → pause, nothing filled",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 2153,
+      "checks": [
+        "message: Paused: tickets 3, pilgrim rows 3, profile \"Couple\" has 2 pilgrim(s). Select a profile with 3 pilgrim(s), then press Fill.",
+        "no row filled"
+      ]
+    },
+    {
+      "name": "Mismatch resolved by choosing the right profile in the popup",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 16432,
+      "checks": [
+        "popup lists: Couple (2 pilgrims), Family (3 pilgrims)",
+        "row 1 name = \"Ravi Kumar\"",
+        "row 1 age = \"45\"",
+        "row 1 gender = \"Male\"",
+        "row 1 idType = \"Aadhaar\"",
+        "row 1 idNumber = 012345678901",
+        "row 2 name = \"Lakshmi Devi\"",
+        "row 2 age = \"41\"",
+        "row 2 gender = \"Female\"",
+        "row 2 idType = \"Aadhaar\"",
+        "row 2 idNumber = 098765432109",
+        "row 3 name = \"Arjun Rao\"",
+        "row 3 age = \"17\"",
+        "row 3 gender = \"Male\"",
+        "row 3 idType = \"Aadhaar\"",
+        "row 3 idNumber = 102938475610"
+      ]
+    },
+    {
+      "name": "Existing passport data in row 2 → row 2 untouched, rows 1 and 3 filled",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 10248,
+      "checks": [
+        "row 2 kept Passport and its number; rows 1 & 3 filled",
+        "row 2 outlined for review"
+      ]
+    },
+    {
+      "name": "Per-pilgrim proof: row 2 saved with Passport gets Passport; row 3 with an invalid Aadhaar is left untouched",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 10252,
+      "checks": [
+        "row 1 Aadhaar; row 2 Passport with its own number; row 3 untouched with reason"
+      ]
+    },
+    {
+      "name": "Aadhaar not offered (only Passport) → rows untouched, no substitution",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 2984,
+      "checks": [
+        "all 3 rows untouched; Passport never chosen"
+      ]
+    },
+    {
+      "name": "Form re-renders (new DOM nodes) after row 1 is filled",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 14299,
+      "checks": [
+        "row 1 name = \"Ravi Kumar\"",
+        "row 1 age = \"45\"",
+        "row 1 gender = \"Male\"",
+        "row 1 idType = \"Aadhaar\"",
+        "row 1 idNumber = 012345678901",
+        "row 2 name = \"Lakshmi Devi\"",
+        "row 2 age = \"41\"",
+        "row 2 gender = \"Female\"",
+        "row 2 idType = \"Aadhaar\"",
+        "row 2 idNumber = 098765432109",
+        "row 3 name = \"Arjun Rao\"",
+        "row 3 age = \"17\"",
+        "row 3 gender = \"Male\"",
+        "row 3 idType = \"Aadhaar\"",
+        "row 3 idNumber = 102938475610",
+        "form re-mounted during fill"
+      ]
+    },
+    {
+      "name": "Manual edit is preserved when the form re-renders, and by a later Fill",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 20251,
+      "checks": [
+        "row 2 Age stays 52 after re-render",
+        "Fill only reports: Row 2 — Age edited manually. Your edit was kept"
+      ]
+    },
+    {
+      "name": "Fill & Auto Continue (popup) clicks Continue only after all rows verify",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 13568,
+      "checks": [
+        "popup status: {\"ttd\":\"Detected\",\"form\":\"Found\",\"service\":\"Special Entry Darshan\",\"tickets\":\"3\",\"rows\":\"3 · profile has 3\"}",
+        "Continue clicked after verification"
+      ]
+    },
+    {
+      "name": "Auto Continue pauses at CAPTCHA",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 14252,
+      "checks": [
+        "filled, Continue not clicked (CAPTCHA)",
+        "row 1 name = \"Ravi Kumar\"",
+        "row 1 age = \"45\"",
+        "row 1 gender = \"Male\"",
+        "row 1 idType = \"Aadhaar\"",
+        "row 1 idNumber = 012345678901",
+        "row 2 name = \"Lakshmi Devi\"",
+        "row 2 age = \"41\"",
+        "row 2 gender = \"Female\"",
+        "row 2 idType = \"Aadhaar\"",
+        "row 2 idNumber = 098765432109",
+        "row 3 name = \"Arjun Rao\"",
+        "row 3 age = \"17\"",
+        "row 3 gender = \"Male\"",
+        "row 3 idType = \"Aadhaar\"",
+        "row 3 idNumber = 102938475610"
+      ]
+    },
+    {
+      "name": "Auto Continue pauses at an unchecked declaration",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 10402,
+      "checks": [
+        "Continue not clicked (declaration)"
+      ]
+    },
+    {
+      "name": "Auto Continue setting with auto-fill advances on a clean form",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 8659,
+      "checks": [
+        "row 1 name = \"Ravi Kumar\"",
+        "row 1 age = \"45\"",
+        "row 1 gender = \"Male\"",
+        "row 1 idType = \"Aadhaar\"",
+        "row 1 idNumber = 012345678901",
+        "row 2 name = \"Lakshmi Devi\"",
+        "row 2 age = \"41\"",
+        "row 2 gender = \"Female\"",
+        "row 2 idType = \"Aadhaar\"",
+        "row 2 idNumber = 098765432109",
+        "row 3 name = \"Arjun Rao\"",
+        "row 3 age = \"17\"",
+        "row 3 gender = \"Male\"",
+        "row 3 idType = \"Aadhaar\"",
+        "row 3 idNumber = 102938475610",
+        "Continue clicked once all 15 fields verified"
+      ]
+    },
+    {
+      "name": "Alt+A (page key press) fills with auto-fill off",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 14894,
+      "checks": [
+        "row 1 name = \"Ravi Kumar\"",
+        "row 1 age = \"45\"",
+        "row 1 gender = \"Male\"",
+        "row 1 idType = \"Aadhaar\"",
+        "row 1 idNumber = 012345678901",
+        "row 2 name = \"Lakshmi Devi\"",
+        "row 2 age = \"41\"",
+        "row 2 gender = \"Female\"",
+        "row 2 idType = \"Aadhaar\"",
+        "row 2 idNumber = 098765432109",
+        "row 3 name = \"Arjun Rao\"",
+        "row 3 age = \"17\"",
+        "row 3 gender = \"Male\"",
+        "row 3 idType = \"Aadhaar\"",
+        "row 3 idNumber = 102938475610"
+      ]
+    },
+    {
+      "name": "Alt+A command handler (service worker path) fills the active TTD tab",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 10744,
+      "checks": [
+        "registered command \"fill-form\", suggested shortcut: Alt+A",
+        "row 1 name = \"Ravi Kumar\"",
+        "row 1 age = \"45\"",
+        "row 1 gender = \"Male\"",
+        "row 1 idType = \"Aadhaar\"",
+        "row 1 idNumber = 012345678901",
+        "row 2 name = \"Lakshmi Devi\"",
+        "row 2 age = \"41\"",
+        "row 2 gender = \"Female\"",
+        "row 2 idType = \"Aadhaar\"",
+        "row 2 idNumber = 098765432109",
+        "row 3 name = \"Arjun Rao\"",
+        "row 3 age = \"17\"",
+        "row 3 gender = \"Male\"",
+        "row 3 idType = \"Aadhaar\"",
+        "row 3 idNumber = 102938475610"
+      ]
+    },
+    {
+      "name": "No access on another domain (example.org): no script, nothing filled, Alt+A ignored",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 4146,
+      "checks": [
+        "content script not injected; command not delivered; permissions = storage + scripting, host access only https://ttdevasthanams.ap.gov.in/*"
+      ]
+    },
+    {
+      "name": "Leaves account profile page untouched at a pilgrim-details URL (auto and manual)",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 2272,
+      "checks": [
+        "Not filling: this looks like a page heading indicates a non-booking page."
+      ]
+    },
+    {
+      "name": "Leaves login page untouched at a pilgrim-details URL (auto and manual)",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 2226,
+      "checks": [
+        "Not filling: this looks like a login page, OTP page, page heading indicates a non-booking page."
+      ]
+    },
+    {
+      "name": "Leaves payment page untouched at a pilgrim-details URL (auto and manual)",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 2242,
+      "checks": [
+        "Not filling: this looks like a payment page, page heading indicates a non-booking page."
+      ]
+    },
+    {
+      "name": "Copy diagnostics: field types and counts, no personal data or query string",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 14408,
+      "checks": [
+        "3 rows, field kinds and label sources present; no names, ID numbers, query params, HTML or profile name"
+      ]
+    },
+    {
+      "name": "Import parsers: CSV, TXT (tab, no header), XLSX; validation errors by row",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 348,
+      "checks": [
+        "CSV: 3 pilgrims, leading zeros kept; TXT tab-separated without header: 2 pilgrims",
+        "errors by row: 5 messages; quoted comma field parsed",
+        "Photo ID Proof + ID Number columns: Aadhaar and Passport rows imported; other proofs rejected by row",
+        "XLSX: text cell kept; numeric cell that lost its leading zero rejected at row 3 with advice"
+      ]
+    },
+    {
+      "name": "Profile manager: import CSV via file picker, reorder, count shown, used by fill",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 15012,
+      "checks": [
+        "profile list shows: family ACTIVE 3",
+        "reordered and saved: 3,1,2",
+        "row 1 name = \"Arjun Rao\"",
+        "row 1 age = \"17\"",
+        "row 1 gender = \"Male\"",
+        "row 1 idType = \"Aadhaar\"",
+        "row 1 idNumber = 102938475610",
+        "row 2 name = \"Ravi Kumar\"",
+        "row 2 age = \"45\"",
+        "row 2 gender = \"Male\"",
+        "row 2 idType = \"Aadhaar\"",
+        "row 2 idNumber = 012345678901",
+        "row 3 name = \"Lakshmi Devi\"",
+        "row 3 age = \"41\"",
+        "row 3 gender = \"Female\"",
+        "row 3 idType = \"Aadhaar\"",
+        "row 3 idNumber = 098765432109",
+        "rows follow the saved order"
+      ]
+    },
+    {
+      "name": "Storage migration from an earlier version keeps legacy data",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 18,
+      "checks": [
+        "legacy keys untouched; profile converted; a passport-only pilgrim becomes Photo ID Proof = Passport"
+      ]
+    },
+    {
+      "name": "Popup connects a TTD tab that has no running script, using the base URL only",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 6294,
+      "checks": [
+        "popup injected the script on demand and shows Detected",
+        "row 1 name = \"Sita Ramaiah\"",
+        "row 1 age = \"68\"",
+        "row 1 gender = \"Female\"",
+        "row 1 idType = \"Aadhaar\"",
+        "row 1 idNumber = 000011112222",
+        "base URL check: any path/query on https://ttdevasthanams.ap.gov.in accepted; look-alike hosts rejected"
+      ]
+    },
+    {
+      "name": "TTD tab opened before the extension was reloaded: popup shows Detected and Fill only works",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 9539,
+      "checks": [
+        "extension reloaded from chrome://extensions with the TTD tab left open",
+        "after extension reload, the already-open tab is connected: {\"ttd\":\"Detected\",\"form\":\"Found\",\"service\":\"Special Entry Darshan (Sri PAT)\",\"tickets\":\"1\",\"rows\":\"1 · profile has 1\"}",
+        "row 1 name = \"Sita Ramaiah\"",
+        "row 1 age = \"68\"",
+        "row 1 gender = \"Female\"",
+        "row 1 idType = \"Aadhaar\"",
+        "row 1 idNumber = 000011112222",
+        "one live copy of the script (no duplicate banner)"
+      ]
+    },
+    {
+      "name": "Update in place: 0.3.0 → 1.0.6 in the same folder keeps profiles and settings",
+      "kind": "simulated",
+      "ok": true,
+      "ms": 14489,
+      "checks": [
+        "same extension ID",
+        "profile and Aadhaar text preserved",
+        "settings preserved"
+      ]
+    }
+  ]
+}

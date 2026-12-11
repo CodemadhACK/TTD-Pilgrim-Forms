@@ -1,0 +1,28 @@
+body{font:14px system-ui,sans-serif;margin:0;background:#f7f4ee}
+.page{max-width:1100px;margin:20px auto;background:#fff;padding:20px;border-radius:10px}
+.pilgrim-row{border:1px solid #ddd;border-radius:8px;padding:12px;margin:10px 0}
+.row-title{font-weight:600;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;align-items:end}
+.field{display:flex;flex-direction:column;gap:4px}
+.field input,.field select{padding:8px;border:1px solid #bbb;border-radius:6px}
+.fl-wrap{position:relative;padding-top:8px}
+.fl-wrap input{width:100%;box-sizing:border-box;padding:12px 8px 6px;border:1px solid #bbb;border-radius:6px}
+.fl-label{position:absolute;left:10px;top:20px;color:#777;pointer-events:none;transition:.15s}
+.fl-wrap.has .fl-label,.fl-wrap input:focus+.fl-label{top:0;font-size:11px;background:#fff;padding:0 3px}
+.cs-root{position:relative;padding-top:8px}
+.cs-root .float{position:absolute;left:10px;top:20px;color:#777;pointer-events:none}
+.cs-root .float.up{top:0;font-size:11px;background:#fff}
+.cs-trigger{border:1px solid #bbb;border-radius:6px;min-height:20px;padding:10px 8px 6px;cursor:pointer;background:#fff}
+.cs-menu{list-style:none;margin:0;padding:4px 0;background:#fff;border:1px solid #aaa;border-radius:6px;box-shadow:0 4px 10px rgba(0,0,0,.2);z-index:1000}
+.cs-menu li{padding:6px 12px;cursor:pointer}.cs-menu li:hover{background:#eef}
+.rs__container{position:relative}
+.rs__control{border:1px solid #bbb;border-radius:6px;padding:6px 8px;cursor:default;background:#fff}
+.rs__value-container{display:flex;align-items:center;min-height:22px}
+.rs__placeholder{color:#888}.rs__input{width:2px;border:0;outline:0;padding:0}
+.rs__menu{position:absolute;left:0;right:0;top:100%;background:#fff;border:1px solid #aaa;z-index:10}
+.rs__option{padding:6px 10px;cursor:pointer}
+.summary{margin:8px 0;font-weight:500}
+.nav{display:flex;justify-content:space-between;margin-top:16px}
+button{padding:8px 16px}
+.ptable td,.ptable th{padding:4px}
+.contact{margin-top:10px}

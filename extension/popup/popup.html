@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pilgrim Forms</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<header>
+  <img src="../icons/icon32.png" alt="" width="22" height="22">
+  <h1>Pilgrim Forms</h1>
+  <span id="version" class="muted"></span>
+</header>
+
+<section class="card" id="statusCard">
+  <dl>
+    <dt>TTD site</dt><dd id="sTtd">Checking…</dd>
+    <dt>Pilgrim Details</dt><dd id="sForm">—</dd>
+    <dt>Service</dt><dd id="sService">—</dd>
+    <dt>Tickets</dt><dd id="sTickets">—</dd>
+    <dt>Rows recognised</dt><dd id="sRows">—</dd>
+  </dl>
+</section>
+
+<section class="card">
+  <label for="profileSel" class="lbl">Profile</label>
+  <select id="profileSel"></select>
+  <div class="btns">
+    <button id="fillBtn" class="primary">Fill only</button>
+    <button id="fillContinueBtn">Fill &amp; Auto Continue</button>
+  </div>
+  <p class="hint" id="shortcutHint">Shortcut: Alt+A</p>
+</section>
+
+<section class="card" id="resultCard" hidden>
+  <div class="lbl">Last result</div>
+  <ul id="resultList"></ul>
+</section>
+
+<section class="card settings">
+  <label class="chk"><input type="checkbox" id="autoFill"> Fill automatically when Pilgrim Details opens</label>
+  <label class="lbl" for="continueMode">Automatic fill and Alt+A</label>
+  <select id="continueMode">
+    <option value="fillOnly">Fill only (I click Continue)</option>
+    <option value="autoContinue">Fill &amp; Auto Continue</option>
+  </select>
+  <label class="lbl" for="inputMethod" style="margin-top:8px">Typing method</label>
+  <select id="inputMethod">
+    <option value="auto">Automatic (recommended)</option>
+    <option value="real">Always real keyboard &amp; mouse</option>
+    <option value="events">Page events only (fastest)</option>
+  </select>
+</section>
+
+<footer>
+  <a href="#" id="manage">Manage profiles</a>
+  <a href="#" id="diag">Copy diagnostics</a>
+</footer>
+<script src="../lib/common.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>
