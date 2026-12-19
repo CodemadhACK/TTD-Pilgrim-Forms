@@ -1,4 +1,4 @@
-/* Pilgrim Forms — service worker: storage migration, connecting open TTD tabs, Alt+A. */
+/* TTD Pilgrim Forms — service worker: storage migration, connecting open TTD tabs, Alt+A. */
 importScripts('lib/common.js');
 
 async function connectOpenTtdTabs() {
@@ -18,7 +18,7 @@ self.PF_connectOpenTtdTabs = connectOpenTtdTabs; // exposed for automated tests
 
 chrome.runtime.onInstalled.addListener(async (details) => {
   // Loading normalises the schema and migrates older data. Existing data is never cleared.
-  try { await PF.loadState(); } catch (e) { console.warn('Pilgrim Forms: state load failed', e); }
+  try { await PF.loadState(); } catch (e) { console.warn('TTD Pilgrim Forms: state load failed', e); }
   await connectOpenTtdTabs();
   if (details.reason === 'install') {
     const s = await PF.loadState();
@@ -39,7 +39,7 @@ chrome.commands.onCommand.addListener((command) => { handleCommand(command); });
 /* ------------------------------------------------------------------ */
 /* Real keyboard & mouse (Chrome debugger), TTD tabs only.            */
 /* Pages see this input exactly as if a person typed and clicked.     */
-/* Chrome shows "Pilgrim Forms started debugging this browser" while  */
+/* Chrome shows "TTD Pilgrim Forms started debugging this browser" while  */
 /* attached; we attach for one fill and detach right after.           */
 /* ------------------------------------------------------------------ */
 const realTabs = new Map(); // tabId -> idle timer

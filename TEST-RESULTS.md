@@ -1,10 +1,10 @@
-# Pilgrim Forms 1.0.8 — test results
+# TTD Pilgrim Forms 1.0.9 — test results
 
-**60 of 60 tests passed** · Chromium 158.0.8127.107 (headless, Playwright) · run 2026-12-19 06:47:23 UTC · console errors on simulated pages: 0
+**60 of 60 tests passed** · Chromium 158.0.8127.107 (headless, Playwright) · run 2026-12-19 06:54:49 UTC · console errors on simulated pages: 0
 
 ## What was and was not tested live
 
-- **19 Dec:** General Details (Email Address, Country, State, City, Pincode) is tested on a simulated section modelled on your screenshot, placed below the pilgrim rows, including on the strict page that accepts only real input. "2 pilgrims selected, 3 saved" is tested too. Version 1.0.8 has not been run on the live page yet.
+- **19 Dec:** General Details and "2 pilgrims selected, 3 saved" are tested on simulated pages modelled on your screenshots. Version 1.0.9 (renamed TTD Pilgrim Forms) has not been run on the live page yet.
 
 - **Live TTD verification: not done.** This build environment cannot reach ttdevasthanams.ap.gov.in, and the Pilgrim Details step requires your TTD login with an OTP. None of the results below comes from the live site.
 - **All results below are simulated.** The real extension was loaded unpacked into Chromium and the simulated pages were served at `https://ttdevasthanams.ap.gov.in/...`, so the manifest match pattern and content scripts ran exactly as they would on the real address.
@@ -26,44 +26,44 @@
 
 | # | Test | Result | Time |
 |---|---|---|---|
-| 1 | Sri PAT live-style dropdowns (text input + plain list, "Aadhaar Card"), 1 ticket: auto-fill | PASS | 4.0s |
+| 1 | Sri PAT live-style dropdowns (text input + plain list, "Aadhaar Card"), 1 ticket: auto-fill | PASS | 4.2s |
 | 2 | Sri PAT live-style dropdowns, 1 ticket: Fill only button | PASS | 5.5s |
-| 3 | Sri PAT live-style dropdowns, 3 tickets, Photo Id Number disabled until a proof is chosen | PASS | 5.7s |
+| 3 | Sri PAT live-style dropdowns, 3 tickets, Photo Id Number disabled until a proof is chosen | PASS | 5.6s |
 | 4 | Sri PAT live-style dropdowns with only Passport offered → row untouched | PASS | 4.2s |
 | 5 | Strict Sri PAT page (keeps only real typing): 1 ticket — text values stay after the form redraws | PASS | 5.7s |
 | 6 | Strict Sri PAT page, list items accept only real clicks: 3 tickets | PASS | 8.6s |
 | 7 | Strict page, "Always real keyboard & mouse": fills, then releases Chrome's debugger | PASS | 4.8s |
-| 8 | Strict page with "Page events only": values are dropped (shows why the new methods are needed) | PASS | 4.0s |
+| 8 | Strict page with "Page events only": values are dropped (shows why the new methods are needed) | PASS | 3.8s |
 | 9 | Real keyboard & mouse refuses non-TTD tabs | PASS | 0.0s |
-| 10 | General Details filled once below the pilgrim rows (1 ticket) | PASS | 6.2s |
+| 10 | General Details filled once below the pilgrim rows (1 ticket) | PASS | 6.1s |
 | 11 | General Details on the strict page (real typing/clicks needed), 3 tickets | PASS | 10.1s |
-| 12 | 2 pilgrims selected on TTD, 3 saved in the profile → first 2 filled | PASS | 7.0s |
+| 12 | 2 pilgrims selected on TTD, 3 saved in the profile → first 2 filled | PASS | 6.9s |
 | 13 | General Details: a value TTD already filled (different email) is kept | PASS | 6.0s |
 | 14 | Profile without General Details: those fields are left empty, rows still fill | PASS | 4.2s |
-| 15 | Srivari: per-pilgrim State fields untouched, General Details State filled | PASS | 7.5s |
-| 16 | Manage profiles: General Details saved per profile; diagnostics never include them | PASS | 7.6s |
+| 15 | Srivari: per-pilgrim State fields untouched, General Details State filled | PASS | 7.7s |
+| 16 | Manage profiles: General Details saved per profile; diagnostics never include them | PASS | 7.7s |
 | 17 | Speed: Sri PAT live-style 1 ticket fills in under 2 s, 3 tickets under 5 s | PASS | 5.1s |
 | 18 | Memory: a site that needs real clicks is remembered, so the next fill is faster | PASS | 10.1s |
 | 19 | Srivari Darshan (different labels, "No. of Persons", Pilgrim 1/2/3 titles, extra Mobile/State fields) 3 tickets | PASS | 5.7s |
 | 20 | Srivari Darshan 2 tickets with mixed proofs: pilgrim 1 Aadhaar, pilgrim 2 Passport | PASS | 4.8s |
 | 21 | Sri PAT: pilgrim saved with Passport but the form offers only Aadhaar → row untouched | PASS | 4.2s |
 | 22 | Manage profiles: Photo ID Proof per pilgrim; switching keeps both numbers | PASS | 1.6s |
-| 23 | Sri PAT live-style dropdown hidden by clipping (max-height 0) instead of transparency | PASS | 5.4s |
+| 23 | Sri PAT live-style dropdown hidden by clipping (max-height 0) instead of transparency | PASS | 5.7s |
 | 24 | Sri PAT (MUI) 1 ticket: auto-fills on open after the page loads | PASS | 4.3s |
 | 25 | Sri PAT (MUI) 1 ticket: Fill only button with auto-fill off | PASS | 3.7s |
 | 26 | URL is ignored: Sri PAT form at an address containing payment/profile/login still fills | PASS | 4.2s |
 | 27 | Sri PAT (MUI) 3 tickets, one grid per pilgrim, Passport listed first | PASS | 5.6s |
 | 28 | Sri PAT (MUI) 3 tickets, all 15 fields in one flat grid | PASS | 5.7s |
 | 29 | Sri PAT (MUI Autocomplete dropdowns) 3 tickets, Photo Id Number disabled until a proof is chosen | PASS | 5.6s |
-| 30 | 1 ticket: native selects, auto-fill, 5 fields, Continue untouched | PASS | 2.7s |
+| 30 | 1 ticket: native selects, auto-fill, 5 fields, Continue untouched | PASS | 2.8s |
 | 31 | 3 tickets: custom dropdown (Passport first), floating Name label, ID number disabled until Aadhaar — all 15 values | PASS | 6.6s |
-| 32 | Unfamiliar route, no service name, no ticket count, step change without URL change | PASS | 8.3s |
+| 32 | Unfamiliar route, no service name, no ticket count, step change without URL change | PASS | 8.4s |
 | 33 | Delayed rows: 3 tickets rendered one by one (900 ms apart) | PASS | 9.0s |
 | 34 | react-select-style dropdowns; Photo ID Number appears only after choosing Aadhaar | PASS | 4.4s |
 | 35 | Table layout: column headers only, no field labels | PASS | 4.0s |
 | 36 | Aadhaar option text variants ("PASSPORT", "aadhar card") | PASS | 6.6s |
 | 37 | Profile size mismatch: 3 tickets, profile with 2 pilgrims → pause, nothing filled | PASS | 2.2s |
-| 38 | Mismatch resolved by choosing the right profile in the popup | PASS | 8.7s |
+| 38 | Mismatch resolved by choosing the right profile in the popup | PASS | 8.8s |
 | 39 | Existing passport data in row 2 → row 2 untouched, rows 1 and 3 filled | PASS | 5.2s |
 | 40 | Per-pilgrim proof: row 2 saved with Passport gets Passport; row 3 with an invalid Aadhaar is left untouched | PASS | 5.2s |
 | 41 | Aadhaar not offered (only Passport) → rows untouched, no substitution | PASS | 2.8s |
@@ -73,19 +73,19 @@
 | 45 | Auto Continue pauses at CAPTCHA | PASS | 6.6s |
 | 46 | Auto Continue pauses at an unchecked declaration | PASS | 4.0s |
 | 47 | Auto Continue setting with auto-fill advances on a clean form | PASS | 2.2s |
-| 48 | Alt+A (page key press) fills with auto-fill off | PASS | 7.2s |
+| 48 | Alt+A (page key press) fills with auto-fill off | PASS | 7.3s |
 | 49 | Alt+A command handler (service worker path) fills the active TTD tab | PASS | 4.3s |
-| 50 | No access on another domain (example.org): no script, nothing filled, Alt+A ignored | PASS | 4.2s |
+| 50 | No access on another domain (example.org): no script, nothing filled, Alt+A ignored | PASS | 4.1s |
 | 51 | Leaves account profile page untouched at a pilgrim-details URL (auto and manual) | PASS | 2.3s |
 | 52 | Leaves login page untouched at a pilgrim-details URL (auto and manual) | PASS | 2.3s |
 | 53 | Leaves payment page untouched at a pilgrim-details URL (auto and manual) | PASS | 2.3s |
-| 54 | Copy diagnostics: field types and counts, no personal data or query string | PASS | 6.7s |
-| 55 | Import parsers: CSV, TXT (tab, no header), XLSX; validation errors by row | PASS | 0.2s |
-| 56 | Profile manager: import CSV via file picker, reorder, count shown, used by fill | PASS | 7.2s |
+| 54 | Copy diagnostics: field types and counts, no personal data or query string | PASS | 6.8s |
+| 55 | Import parsers: CSV, TXT (tab, no header), XLSX; validation errors by row | PASS | 0.3s |
+| 56 | Profile manager: import CSV via file picker, reorder, count shown, used by fill | PASS | 7.1s |
 | 57 | Storage migration from an earlier version keeps legacy data | PASS | 0.0s |
 | 58 | Popup connects a TTD tab that has no running script, using the base URL only | PASS | 3.7s |
-| 59 | TTD tab opened before the extension was reloaded: popup shows Detected and Fill only works | PASS | 7.0s |
-| 60 | Update in place: 0.3.0 → 1.0.8 in the same folder keeps profiles and settings | PASS | 5.1s |
+| 59 | TTD tab opened before the extension was reloaded: popup shows Detected and Fill only works | PASS | 6.9s |
+| 60 | Update in place: 0.3.0 → 1.0.9 in the same folder keeps profiles and settings | PASS | 5.1s |
 
 ## Assertions per test
 
@@ -139,10 +139,10 @@
 
 ### 17. Speed: Sri PAT live-style 1 ticket fills in under 2 s, 3 tickets under 5 s — PASS
 - 1 ticket(s): 0.83 s — banner: "Filled and verified 1 of 1 row(s) in 0.8 s."
-- 3 ticket(s): 2.31 s — banner: "Filled and verified 3 of 3 row(s) in 2.3 s."
+- 3 ticket(s): 2.28 s — banner: "Filled and verified 3 of 3 row(s) in 2.3 s."
 
 ### 18. Memory: a site that needs real clicks is remembered, so the next fill is faster — PASS
-- first fill 3.81 s, second fill 3.32 s; remembered: dropdowns need real clicks
+- first fill 3.77 s, second fill 3.31 s; remembered: dropdowns need real clicks
 
 ### 19. Srivari Darshan (different labels, "No. of Persons", Pilgrim 1/2/3 titles, extra Mobile/State fields) 3 tickets — PASS
 - 15 pilgrim values correct; Mobile Number and State left untouched
@@ -530,7 +530,7 @@
 - row 1 idNumber = 000011112222
 - one live copy of the script (no duplicate banner)
 
-### 60. Update in place: 0.3.0 → 1.0.8 in the same folder keeps profiles and settings — PASS
+### 60. Update in place: 0.3.0 → 1.0.9 in the same folder keeps profiles and settings — PASS
 - same extension ID
 - profile and Aadhaar text preserved
 - settings preserved

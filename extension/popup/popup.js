@@ -1,4 +1,4 @@
-/* Pilgrim Forms — popup. */
+/* TTD Pilgrim Forms — popup. */
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
@@ -114,7 +114,7 @@
     $('diag').addEventListener('click', async (e) => {
       e.preventDefault();
       const d = await send({ type: 'PF_DIAG' });
-      const text = JSON.stringify(d || { extension: 'Pilgrim Forms ' + chrome.runtime.getManifest().version, detection: 'This tab is not a TTD page.' }, null, 2);
+      const text = JSON.stringify(d || { extension: 'TTD Pilgrim Forms ' + chrome.runtime.getManifest().version, detection: 'This tab is not a TTD page.' }, null, 2);
       try { await navigator.clipboard.writeText(text); $('diag').textContent = 'Copied'; } catch (err) { $('diag').textContent = 'Copy failed'; }
       document.body.setAttribute('data-diagnostics', text);
       setTimeout(() => ($('diag').textContent = 'Copy diagnostics'), 1500);

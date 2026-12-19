@@ -20,3 +20,4 @@ button:disabled{opacity:.5;cursor:default}
 .chk{display:flex;gap:6px;align-items:flex-start;margin-bottom:8px}
 footer{display:flex;justify-content:space-between;padding:4px 16px 12px}
 a{color:var(--saffron);text-decoration:none}a:hover{text-decoration:underline}
+.credit{margin:-6px 16px 10px;text-align:center;color:var(--muted);font-size:11px}

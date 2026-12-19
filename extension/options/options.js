@@ -1,4 +1,4 @@
-/* Pilgrim Forms — profile manager. */
+/* TTD Pilgrim Forms — profile manager. */
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
@@ -279,14 +279,14 @@
     $('doImport').addEventListener('click', doImport);
     $('sampleLink').addEventListener('click', (e) => { e.preventDefault(); download('pilgrims-sample.csv', PF.SAMPLE_CSV, 'text/csv'); });
     $('exportBackup').addEventListener('click', () => {
-      download(`pilgrim-forms-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ app: 'Pilgrim Forms', schema: PF.SCHEMA_VERSION, profiles: state.profiles, activeId: state.activeId, settings: state.settings }, null, 2), 'application/json');
+      download(`ttd-pilgrim-forms-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ app: 'TTD Pilgrim Forms', schema: PF.SCHEMA_VERSION, profiles: state.profiles, activeId: state.activeId, settings: state.settings }, null, 2), 'application/json');
     });
     $('importBackup').addEventListener('change', async (e) => {
       const f = e.target.files[0];
       if (!f) return;
       try {
         const data = JSON.parse(await f.text());
-        if (!data || !Array.isArray(data.profiles)) throw new Error('not a Pilgrim Forms backup');
+        if (!data || !Array.isArray(data.profiles)) throw new Error('not a TTD Pilgrim Forms backup');
         if (!confirm(`Restore ${data.profiles.length} profile(s) from the backup? They will be added next to your current profiles.`)) return;
         const raw = {}; raw[PF.KEYS.profiles] = data.profiles;
         const restored = PF.normalizeState(raw).state.profiles.map((p) => Object.assign(p, { id: PF.uid(), name: uniqueName(p.name) }));

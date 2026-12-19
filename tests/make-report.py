@@ -1,7 +1,7 @@
 import json, sys
 ver = json.load(open('extension/manifest.json'))['version']
 r = json.load(open('tests/results.json'))
-L = [f'# Pilgrim Forms {ver} — test results\n',
+L = [f'# TTD Pilgrim Forms {ver} — test results\n',
  f"**{r['passed']} of {r['passed']+r['failed']} tests passed** · {r['browser']} · run {r['ranAt'][:19].replace('T',' ')} UTC · console errors on simulated pages: {len(r['consoleErrors'])}\n",
  '## What was and was not tested live\n',
  '- **Live TTD verification: not done.** This build environment cannot reach ttdevasthanams.ap.gov.in, and the Pilgrim Details step requires your TTD login with an OTP. None of the results below comes from the live site.',

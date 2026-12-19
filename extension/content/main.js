@@ -1,4 +1,4 @@
-/* Pilgrim Forms — content-script orchestration.
+/* TTD Pilgrim Forms — content-script orchestration.
  * Runs only on https://ttdevasthanams.ap.gov.in/* (see manifest).
  */
 (function () {
@@ -63,7 +63,7 @@
         .h{display:flex;justify-content:space-between;gap:8px;font-weight:600;margin-bottom:4px}
         button{all:unset;cursor:pointer;color:#6b6358;font-size:16px;line-height:1;pointer-events:auto}
         ul{margin:4px 0 0 0;padding-left:18px}li{margin:2px 0}
-      </style><div class="b" role="status"><div class="h"><span>Pilgrim Forms</span><button title="Dismiss" aria-label="Dismiss">×</button></div><div class="m"></div></div>`;
+      </style><div class="b" role="status"><div class="h"><span>TTD Pilgrim Forms</span><button title="Dismiss" aria-label="Dismiss">×</button></div><div class="m"></div></div>`;
       sr.querySelector('button').addEventListener('click', () => { bannerHost.remove(); bannerHost = null; });
       document.documentElement.appendChild(bannerHost);
     }
@@ -246,7 +246,7 @@
       return out;
     };
     return {
-      extension: 'Pilgrim Forms ' + chrome.runtime.getManifest().version,
+      extension: 'TTD Pilgrim Forms ' + chrome.runtime.getManifest().version,
       generatedAt: new Date().toISOString(),
       userAgent: navigator.userAgent.replace(/\s*\(.*?\)\s*/, ' '),
       detection: {

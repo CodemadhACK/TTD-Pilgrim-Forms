@@ -1,4 +1,4 @@
-/* Pilgrim Forms — detector.
+/* TTD Pilgrim Forms — detector.
  * Finds pilgrim rows from visible fields only. No dependence on service
  * names, URL paths, query parameters or flow identifiers.
  */

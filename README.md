@@ -1,6 +1,8 @@
-# Pilgrim Forms 1.0.8
+# TTD Pilgrim Forms 1.0.9
 
-Pilgrim Forms is a Chrome extension (Manifest V3) that fills the TTD **Pilgrim Details** form on any booking that asks for it (Special Entry Darshan / Sri PAT, Srivari darshan and seva, and others). It puts one saved pilgrim in each row, in the order you saved them. In every row it selects that pilgrim's own **Photo ID Proof** (Aadhaar or Passport, chosen per pilgrim in Manage profiles) and enters that pilgrim's own number.
+By Gowtham Pulivendula.
+
+TTD Pilgrim Forms is a Chrome extension (Manifest V3) that fills the TTD **Pilgrim Details** form on any booking that asks for it (Special Entry Darshan / Sri PAT, Srivari darshan and seva, and others). It puts one saved pilgrim in each row, in the order you saved them. In every row it selects that pilgrim's own **Photo ID Proof** (Aadhaar or Passport, chosen per pilgrim in Manage profiles) and enters that pilgrim's own number.
 
 - It runs only on `https://ttdevasthanams.ap.gov.in/*` (the base address; any page, path or query on that site). It asks for `storage`, `scripting`, site access to TTD only, and `debugger` (for real keyboard and mouse input, which it only uses on TTD tabs; see below).
 - Your profiles never leave the browser; they are kept in Chrome's local extension storage.
@@ -8,7 +10,7 @@ Pilgrim Forms is a Chrome extension (Manifest V3) that fills the TTD **Pilgrim D
 
 ## Install (first time)
 
-1. Unzip `Pilgrim-Forms-1.0.8.zip` into a folder you will keep, for example `Documents/Pilgrim Forms`. Chrome loads the extension from this folder, so don't delete it.
+1. Unzip `TTD-Pilgrim-Forms-1.0.9.zip` into a folder you will keep, for example `Documents/TTD Pilgrim Forms`. Chrome loads the extension from this folder, so don't delete it.
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
 3. Click **Load unpacked** and select the unzipped folder (the one that contains `manifest.json`).
 4. Pin the extension from the puzzle-piece menu. The profile page opens on first install.
@@ -20,7 +22,7 @@ Chrome keeps an unpacked extension's saved data only if the extension is reloade
 1. Optional, but recommended: export a backup first. Versions 1.0 and later have **Export backup** on the profile page.
 2. Find the folder your current version was loaded from (the path is shown on its card in `chrome://extensions`).
 3. Replace the files in that folder with the contents of the new ZIP. Keep the same folder.
-4. In `chrome://extensions`, click the **reload** icon on the Pilgrim Forms card. Don't click Remove: removing an extension deletes its data.
+4. In `chrome://extensions`, click the **reload** icon on the TTD Pilgrim Forms card. Don't click Remove: removing an extension deletes its data.
 
 When it loads, the new version converts profiles saved by an earlier version (such as 0.3) and leaves the original storage keys untouched. If you load the new version from a *different* folder, Chrome treats it as a new extension and it starts empty. In that case, use **Restore backup**.
 
@@ -51,11 +53,15 @@ Some pages only accept values from a real person. The live Sri PAT page showed t
 
 1. It types with Chrome's own text-insertion command, which the page receives as real typing. Dropdown choices are clicked normally.
 2. It checks each field: is the value still there, and is the page showing no error under it (such as "… cannot be empty")?
-3. Anything that didn't stick is retyped or re-clicked with **real keyboard and mouse** through Chrome's debugger. The page can't tell this from a person. Chrome shows "Pilgrim Forms started debugging this browser" until the fill finishes, then the bar goes away. Don't click Cancel on it while filling.
+3. Anything that didn't stick is retyped or re-clicked with **real keyboard and mouse** through Chrome's debugger. The page can't tell this from a person. Chrome shows "TTD Pilgrim Forms started debugging this browser" until the fill finishes, then the bar goes away. Don't click Cancel on it while filling.
 
 After each row, and again at the end, it waits a moment and re-enters anything the page dropped. Real input only ever runs on `https://ttdevasthanams.ap.gov.in` tabs; the background refuses any other tab.
 
 Other choices in the popup and Manage profiles: **Always real keyboard & mouse**, or **Page events only** (fastest, but strict pages drop the values).
+
+## Changes in 1.0.9
+
+- Renamed to **TTD Pilgrim Forms**, with credit to Gowtham Pulivendula in the popup, the Manage profiles page and this README. Saved profiles and settings are unchanged.
 
 ## Changes in 1.0.8
 
@@ -121,7 +127,7 @@ How:
 ## Troubleshooting
 
 - **The popup says "Not detected" on a TTD page:** check that the address starts with `https://ttdevasthanams.ap.gov.in`. Then reload the page once.
-- **A green "Auto" badge or outline appears on the Name field:** that comes from a different extension, not Pilgrim Forms. Turn it off in `chrome://extensions` so the two don't fill the same fields.
+- **A green "Auto" badge or outline appears on the Name field:** that comes from a different extension, not TTD Pilgrim Forms. Turn it off in `chrome://extensions` so the two don't fill the same fields.
 
 ## Import format
 

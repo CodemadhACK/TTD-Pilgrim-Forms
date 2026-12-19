@@ -1,4 +1,4 @@
-/* Pilgrim Forms — CSV / TXT / XLSX import. No external libraries.
+/* TTD Pilgrim Forms — CSV / TXT / XLSX import. No external libraries.
  * parseImportFile(file) → { pilgrims:[{name,age,gender,aadhaar,profile?,_row}], errors:[{row,message}], warnings:[], format }
  */
 (function () {

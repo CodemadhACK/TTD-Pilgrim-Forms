@@ -1,4 +1,4 @@
-/* Pilgrim Forms — shared helpers (storage schema, validation, migration).
+/* TTD Pilgrim Forms — shared helpers (storage schema, validation, migration).
  * Loaded as a classic script by the content script, popup, options page and
  * service worker. Exposes everything on globalThis.PF.
  */
