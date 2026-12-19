@@ -11,9 +11,10 @@ import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 
 const HERE = path.dirname(new URL(import.meta.url).pathname);
-const EXT = path.resolve(HERE, '../extension');
+const EXT = process.env.PF_EXT || path.resolve(HERE, '../extension');
 const BUNDLE = fs.readFileSync(path.join(HERE, 'mock/app.bundle.js'), 'utf8');
 const MUI_BUNDLE = fs.readFileSync(path.join(HERE, 'mock-mui/app.bundle.js'), 'utf8');
+const DIP_BUNDLE = fs.readFileSync(path.join(HERE, 'mock-dip/app.bundle.js'), 'utf8');
 const CSS = fs.readFileSync(path.join(HERE, 'mock/style.css'), 'utf8');
 const TTD = 'https://ttdevasthanams.ap.gov.in';
 const ONLY = process.argv[2] ? new RegExp(process.argv[2], 'i') : null;
@@ -36,7 +37,7 @@ let ctx, sw;
 function html(cfg) {
   return `<!doctype html><html><head><meta charset="utf-8"><title>TTD Simulated</title><style>${CSS}</style></head>
 <body><noscript>You need to enable JavaScript to run this app.</noscript><div id="root"></div>
-<script>window.__CFG=${JSON.stringify(cfg)};</script><script src="/static/js/${cfg.mui ? 'mui' : 'app'}.bundle.js"></script></body></html>`;
+<script>window.__CFG=${JSON.stringify(cfg)};</script><script src="/static/js/${cfg.dip ? 'dip' : cfg.mui ? 'mui' : 'app'}.bundle.js"></script></body></html>`;
 }
 
 async function launch(userDir) {
@@ -49,6 +50,7 @@ async function launch(userDir) {
     if (u.hostname === 'ttdevasthanams.ap.gov.in' || u.hostname === 'example.org') {
       if (u.pathname.endsWith('/app.bundle.js')) return route.fulfill({ status: 200, contentType: 'application/javascript', body: BUNDLE });
       if (u.pathname.endsWith('/mui.bundle.js')) return route.fulfill({ status: 200, contentType: 'application/javascript', body: MUI_BUNDLE });
+      if (u.pathname.endsWith('/dip.bundle.js')) return route.fulfill({ status: 200, contentType: 'application/javascript', body: DIP_BUNDLE });
       if (u.pathname === '/favicon.ico') return route.fulfill({ status: 204, body: '' });
       const cfg = scenarios.get(u.hostname + u.pathname) || {};
       return route.fulfill({ status: 200, contentType: 'text/html', body: html(cfg) });
@@ -269,6 +271,43 @@ async function main() {
     const r = await sw.evaluate(async () => { try { await self.PF_runReal({ id: 1, url: 'https://example.org/x' }, [{ op: 'type', text: 'a' }]); return 'ran'; } catch (e) { return e.message; } });
     assertEq(r, 'not a TTD tab', 'refused');
     checks.push('debugger input only for https://ttdevasthanams.ap.gov.in tabs');
+  });
+
+  /* ---------- Replica of the live Seva Electronic DIP form (inspected 19 Dec) ---------- */
+  const DIP_URL = '/seva-dip/seva-dip-form?flow=seva-dip&flowIdentifier=seva-dip&section=seva-dip-process';
+  const DIP_GEN = { email: 'family@example.com', country: 'India', state: 'Andhra Pradesh', city: 'Punganur', pincode: '517247' };
+  await test('Seva Electronic DIP replica, 1 person: Photo ID Proof locked until Age, read-only State, real clicks only', 'simulated', async (checks) => {
+    await setStorage([{ name: 'Gowtham', pilgrims: P1, general: DIP_GEN }]);
+    const page = await open(DIP_URL, { dip: true, persons: 1 });
+    const msg = await waitResult(page, 60000);
+    assert(/Filled and verified 1 of 1/.test(msg) && /General details: filled/.test(msg), 'banner: ' + msg);
+    const st = await page.evaluate(() => JSON.parse(JSON.stringify(window.__store)));
+    assertEq(st.rows[0], Object.assign(expectRow(P1[0]), { idType: 'Aadhaar Card' }), 'pilgrim row');
+    assertEq(st.general, DIP_GEN, 'general details (Country was already India; State chosen from its list)');
+    assert(await page.evaluate(() => !document.querySelector('.nav button:last-child').disabled), 'Continue enabled by the page');
+    assertEq(st.continued, false, 'Continue not clicked');
+    checks.push('Name, Age, Gender filled first; Photo ID Proof unlocked and set to "Aadhaar Card"; number entered; State picked from read-only list; page enabled Continue (not clicked)');
+  });
+
+  await test('Seva Electronic DIP replica, 2 persons from a 3-pilgrim profile, with stray "Auto" badges', 'simulated', async (checks) => {
+    await setStorage([{ name: 'Family', pilgrims: P3, general: DIP_GEN }]);
+    const page = await open(DIP_URL, { dip: true, persons: 2, badges: true });
+    const msg = await waitResult(page, 60000);
+    assert(/Filled and verified 2 of 2/.test(msg) && /used the first 2 of 3/.test(msg), 'banner: ' + msg);
+    const st = await page.evaluate(() => JSON.parse(JSON.stringify(window.__store)));
+    [0, 1].forEach((i) => assertEq(st.rows[i], Object.assign(expectRow(P3[i]), { idType: 'Aadhaar Card' }), 'row ' + (i + 1)));
+    assertEq(st.general, DIP_GEN, 'general details');
+    checks.push('rows 1–2 = saved pilgrims 1–2; badges did not confuse the dropdown handling');
+  });
+
+  await test('Seva Electronic DIP replica: pilgrim saved with Passport gets Passport (list items need real clicks)', 'simulated', async (checks) => {
+    await setStorage([{ name: 'P', pilgrims: [{ name: 'Meera Nair', age: '34', gender: 'Female', idType: 'Passport', passport: 'K1234567' }], general: DIP_GEN }]);
+    const page = await open(DIP_URL, { dip: true, persons: 1 });
+    const msg = await waitResult(page, 60000);
+    assert(/Filled and verified 1 of 1/.test(msg), 'banner: ' + msg);
+    const r = await page.evaluate(() => window.__store.rows[0]);
+    assertEq([r.idType, r.idNumber], ['Passport', 'K1234567'], 'passport row');
+    checks.push('Photo ID Proof = Passport, number K1234567');
   });
 
   /* ---------- General Details (once per booking) and partial groups (19 Dec) ---------- */

@@ -1,4 +1,4 @@
-# TTD Pilgrim Forms 1.0.9
+# TTD Pilgrim Forms 1.0.10
 
 By Gowtham Pulivendula.
 
@@ -10,7 +10,7 @@ TTD Pilgrim Forms is a Chrome extension (Manifest V3) that fills the TTD **Pilgr
 
 ## Install (first time)
 
-1. Unzip `TTD-Pilgrim-Forms-1.0.9.zip` into a folder you will keep, for example `Documents/TTD Pilgrim Forms`. Chrome loads the extension from this folder, so don't delete it.
+1. Unzip `TTD-Pilgrim-Forms-1.0.10.zip` into a folder you will keep, for example `Documents/TTD Pilgrim Forms`. Chrome loads the extension from this folder, so don't delete it.
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
 3. Click **Load unpacked** and select the unzipped folder (the one that contains `manifest.json`).
 4. Pin the extension from the puzzle-piece menu. The profile page opens on first install.
@@ -58,6 +58,14 @@ Some pages only accept values from a real person. The live Sri PAT page showed t
 After each row, and again at the end, it waits a moment and re-enters anything the page dropped. Real input only ever runs on `https://ttdevasthanams.ap.gov.in` tabs; the background refuses any other tab.
 
 Other choices in the popup and Manage profiles: **Always real keyboard & mouse**, or **Page events only** (fastest, but strict pages drop the values).
+
+## Changes in 1.0.10 — Seva Electronic DIP
+
+These changes come from inspecting the live Seva Electronic DIP form on 19 Dec:
+- **Photo ID Proof unlocks only after Age is typed.** On such pages, Name, Age and Gender are filled first. The extension then waits for Photo ID Proof to unlock, chooses the pilgrim's proof, and enters the number. Before, it tried Photo ID Proof first and reported "choices could not be read".
+- **Read-only list boxes work.** TTD's Gender, Photo ID Proof, State and Number of Persons are read-only boxes that open a list; only a disabled box counts as locked now. Fixes "State is not editable yet".
+- **Stray page items are ignored.** Badges that another extension adds next to fields (for example "Auto") are no longer mistaken for a dropdown list. Only items that look like a list count.
+- A replica of the DIP form (same field names, list items that accept only real clicks, the same locking order) is in the tests. With 1.0.9 it fails with the same messages as the live page; 1.0.10 fills it completely.
 
 ## Changes in 1.0.9
 

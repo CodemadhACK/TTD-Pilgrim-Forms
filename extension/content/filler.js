@@ -182,6 +182,7 @@
   }
 
   async function chooseCustom(f, matcher) {
+    if (!PF.isPickEnabled(f.el)) return { ok: false, reason: 'disabled' };
     const trigger = f.kind === 'comboInput' ? PF.controlWrapper(f) : f.el;
     const focusEl = f.kind === 'comboInput' ? f.el : trigger;
     const before = new Set(visibleOptions());
@@ -263,6 +264,28 @@
   function freshChoices(anchorEl, before) {
     return choiceElements(anchorEl).filter((e) => !before.has(e));
   }
+  /** True when new items look like an opened list (two or more items stacked in one column, or a
+   *  list item / option element), not a stray badge or message that another script added. */
+  function looksLikeList(items, anchorEl) {
+    if (!items.length) return false;
+    const badge = (e) => /badge|tooltip|toast|chip|snack|popover-arrow/i.test(String(e.className) + ' ' + String((e.parentElement && e.parentElement.className) || ''));
+    items = items.filter((e) => !badge(e));
+    if (!items.length) return false;
+    if (items.some((e) => e.matches('li,[role=option],mat-option,.ng-option,[class*=option i],[class*=listItem i],[class*=list-item i]'))) return true;
+    const lefts = {};
+    items.forEach((e) => { const k = Math.round(e.getBoundingClientRect().left / 6); lefts[k] = (lefts[k] || 0) + 1; });
+    if (Object.values(lefts).some((n) => n >= 2)) return true;
+    // A single choice directly under the field, overlapping it (a one-item list).
+    if (anchorEl) {
+      const ar = anchorEl.getBoundingClientRect();
+      return items.some((e) => {
+        const r = e.getBoundingClientRect();
+        const overlap = Math.min(r.right, ar.right) - Math.max(r.left, ar.left);
+        return r.top >= ar.bottom - 4 && r.top - ar.bottom < 90 && overlap >= Math.min(ar.width, r.width) * 0.5;
+      });
+    }
+    return false;
+  }
   /** Fallback: a visible matching item near the field, even if it was on the page before
    *  (lists that are always rendered). Items inside another form field are ignored. */
   function nearbyMatch(anchorEl, matcher) {
@@ -282,6 +305,7 @@
 
   async function chooseTextDropdown(f, matcher, hint) {
     const el = f.el;
+    if (!PF.isPickEnabled(el)) return { ok: false, reason: 'disabled' };
     if (el.list && el.list.options && el.list.options.length) {
       const opt = Array.from(el.list.options).find((o) => matcher(PF.collapse(o.value || o.textContent)) || matcher(PF.collapse(o.textContent)));
       if (!opt) return { ok: false, reason: 'not-available' };
@@ -303,7 +327,7 @@
       a();
       pick = await waitFor(() => {
         const fresh = freshChoices(el, before);
-        if (fresh.length) sawList = true;
+        if (looksLikeList(fresh, el)) sawList = true;
         return fresh.find((e) => matcher(PF.collapse(e.textContent))) || nearbyMatch(el, matcher);
       }, 700, 30);
       if (pick || sawList) { learnOpen(idx); break; }
@@ -315,7 +339,7 @@
       fire(el, 'input', { data: hint });
       pick = await waitFor(() => {
         const fresh = freshChoices(el, before);
-        if (fresh.length) sawList = true;
+        if (looksLikeList(fresh, el)) sawList = true;
         return fresh.find((e) => matcher(PF.collapse(e.textContent))) || nearbyMatch(el, matcher);
       }, 1000, 30);
       if (!pick) { setNative(el, ''); fire(el, 'input', { inputType: 'deleteContentBackward' }); }
@@ -457,6 +481,7 @@
 
   async function realChoose(f, matcher, hint) {
     if (f.kind === 'select') return chooseNativeSelect(f.el, matcher);
+    if (!PF.isPickEnabled(f.el)) return { ok: false, reason: 'disabled' };
     const anchor = f.el;
     const clickTarget = f.kind === 'comboInput' ? PF.controlWrapper(f) : f.el;
     closeMenus(anchor);
@@ -468,7 +493,7 @@
       const o = optionsFor(clickTarget, beforeOpts).find((e) => matcher(PF.collapse(e.textContent)));
       return o || freshChoices(anchor, before).find((e) => matcher(PF.collapse(e.textContent))) || nearbyMatch(anchor, matcher);
     };
-    const sawAny = () => optionsFor(clickTarget, beforeOpts).length > 0 || freshChoices(anchor, before).length > 0;
+    const sawAny = () => optionsFor(clickTarget, beforeOpts).length > 0 || looksLikeList(freshChoices(anchor, before), anchor);
     let typed = false;
     await PF.real.click(clickTarget);
     let pick = await waitFor(findPick, 1000, 30);
@@ -540,7 +565,7 @@
           const r = await chooseWith(f, matcher, hint, m);
           if (!r.ok) {
             lastReason = r.reason;
-            if (r.reason === 'not-available') return r; // the list was shown without this choice
+            if (r.reason === 'not-available' || r.reason === 'disabled') return r; // shown without this choice / locked
             continue;
           }
         } else {
@@ -682,15 +707,49 @@
       if (String(r.reason).startsWith('page-error:')) return rowMessage(i, `${L()[type]}: the page shows "${String(r.reason).slice(11)}".`);
       return rowMessage(i, `${L()[type]} did not keep the filled value.`);
     };
+    // Name/Age and Gender steps (shared by both orders).
+    const fillPersonal = async () => {
+      for (const t of ['name', 'age']) {
+        const r = await fieldStep(i, t, targets[t]);
+        if (!r.ok) { res.status = 'failed'; res.messages.push(failMsg(t, r)); return false; }
+        mem[t] = targets[t];
+      }
+      const r = await fieldStep(i, 'gender', targets.gender, (txt) => canonGender(txt) === targets.gender, targets.gender);
+      if (!r.ok) {
+        res.status = 'failed';
+        res.messages.push(r.reason === 'not-available' ? rowMessage(i, `Gender option "${targets.gender}" is not offered.`) : failMsg('gender', r));
+        return false;
+      }
+      mem.gender = targets.gender;
+      return true;
+    };
+
+    // Some pages (e.g. Seva Electronic DIP) keep Photo ID Proof locked until Age is entered.
+    // Then fill Name, Age and Gender first and wait for it to unlock; otherwise choose the
+    // proof first, so a row whose proof is not offered stays untouched.
+    const idField = row.fields.idType;
+    const proofLocked = idField && !PF.isPickEnabled(idField.el) && canonIdType(curType) !== want;
+    if (proofLocked) {
+      if (!(await fillPersonal())) return res;
+      const unlocked = await waitFor(() => { const rr = getRow(i); return rr && rr.fields.idType && PF.isPickEnabled(rr.fields.idType.el); }, 5000, 40);
+      if (!unlocked) {
+        res.status = 'failed';
+        res.messages.push(rowMessage(i, 'Photo ID Proof stayed locked after Name, Age and Gender were filled.'));
+        return res;
+      }
+    }
+
     if (canonIdType(curType) !== want) {
       const r = await fieldStep(i, 'idType', want, idMatcher, wantLabel);
       if (!r.ok) {
         res.status = r.reason === 'not-available' ? 'skipped' : 'failed';
-        res.messages.push(r.reason === 'not-available' ? rowMessage(i, `${wantLabel} is not offered in Photo ID Proof. No other ID type was substituted; row left untouched.`) : failMsg('idType', r));
+        res.messages.push(r.reason === 'not-available'
+          ? rowMessage(i, proofLocked ? `${wantLabel} is not offered in Photo ID Proof. No other ID type was substituted (Name, Age and Gender were filled first because this page unlocks Photo ID Proof only after Age).` : `${wantLabel} is not offered in Photo ID Proof. No other ID type was substituted; row left untouched.`)
+          : r.reason === 'disabled' ? rowMessage(i, 'Photo ID Proof is locked on the page.') : failMsg('idType', r));
         return res;
       }
     }
-    // 2. Verify the selection persists.
+    // Verify the selection persists.
     const stays = await waitFor(() => { const rr = getRow(i); return rr && rr.fields.idType && canonIdType(readField(rr.fields.idType)) === want ? rr : null; }, 900, 25);
     await sleep(120);
     const stays2 = getRow(i);
@@ -701,7 +760,7 @@
     }
     mem.idType = want;
 
-    // 3. Wait for this row's Photo ID Number to exist and be enabled, then enter this pilgrim's number.
+    // Wait for this row's Photo ID Number to exist and be enabled, then enter this pilgrim's number.
     const numRow = await waitFor(() => {
       const rr = getRow(i);
       const nf = rr && rr.fields.idNumber;
@@ -718,25 +777,11 @@
       res.messages.push(rowMessage(i, 'Photo ID Number already contains a different number. Row left for review.'));
       return res;
     }
-    let r = await fieldStep(i, 'idNumber', targets.idNumber);
-    if (!r.ok) { res.status = 'failed'; res.messages.push(failMsg('idNumber', r)); return res; }
+    const rn = await fieldStep(i, 'idNumber', targets.idNumber);
+    if (!rn.ok) { res.status = 'failed'; res.messages.push(failMsg('idNumber', rn)); return res; }
     mem.idNumber = targets.idNumber;
 
-    // 4. Name, Age
-    for (const t of ['name', 'age']) {
-      r = await fieldStep(i, t, targets[t]);
-      if (!r.ok) { res.status = 'failed'; res.messages.push(failMsg(t, r)); return res; }
-      mem[t] = targets[t];
-    }
-
-    // 5. Gender
-    r = await fieldStep(i, 'gender', targets.gender, (txt) => canonGender(txt) === targets.gender, targets.gender);
-    if (!r.ok) {
-      res.status = 'failed';
-      res.messages.push(r.reason === 'not-available' ? rowMessage(i, `Gender option "${targets.gender}" is not offered.`) : failMsg('gender', r));
-      return res;
-    }
-    mem.gender = targets.gender;
+    if (!proofLocked && !(await fillPersonal())) return res;
 
     // 6. Settle: pages can drop values a moment later (e.g. when a dropdown re-renders the row).
     await repairRow(i, pilgrim);
@@ -798,7 +843,7 @@
     if (method === 'real') await PF.real.click(el);
     else { el.scrollIntoView({ block: 'nearest' }); mouseSeq(el, ['pointerdown', 'mousedown']); el.focus(); mouseSeq(el, ['pointerup', 'mouseup', 'click']); }
     let pick = await waitFor(findPick, 350, 30);
-    const sawList = freshChoices(el, before).length > 0;
+    const sawList = looksLikeList(freshChoices(el, before), el);
     if (!pick && sawList) { closeMenus(el); try { el.blur(); } catch (e) { /* ignore */ } return { ok: false, reason: 'not-available' }; }
     if (!pick) {
       if (method === 'real') await PF.real.type(el, target);
@@ -833,7 +878,11 @@
       const f = getGeneral(k);
       if (!f) return { ok: false, reason: 'missing' };
       if (sameValue(type, readField(f), target) && !fieldError(f)) return { ok: true };
-      if (!PF.isEnabled(f.el)) return { ok: false, reason: 'disabled' };
+      if (!(isPick ? PF.isPickEnabled(f.el) : PF.isEnabled(f.el))) {
+        // Dependent lists (e.g. State after Country) may unlock a moment later.
+        const ready = await waitFor(() => { const x = getGeneral(k); return x && (isPick ? PF.isPickEnabled(x.el) : PF.isEnabled(x.el)); }, 2500, 50);
+        if (!ready) return { ok: false, reason: 'disabled' };
+      }
       try {
         if (place && (f.kind === 'text' || f.kind === 'textDropdown')) {
           const r = await chooseOrType(f, target, m === 'real' ? 'real' : 'events');

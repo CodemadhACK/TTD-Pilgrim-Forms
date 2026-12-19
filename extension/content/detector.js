@@ -300,6 +300,15 @@
     return true;
   }
   PF.isEnabled = isEnabled;
+  /** Dropdowns: read-only boxes that open a list (TTD's Gender, Photo ID Proof, State) are usable;
+   *  only a disabled control is locked. */
+  PF.isPickEnabled = function (el) {
+    if (!el || el.disabled) return false;
+    if (el.getAttribute('aria-disabled') === 'true' || el.closest('fieldset[disabled]')) return false;
+    const cls = String(el.className || '') + ' ' + String((el.parentElement && el.parentElement.className) || '');
+    if (/\b(Mui-disabled|is-disabled|ng-select-disabled|p-disabled)\b/.test(cls)) return false;
+    return true;
+  };
 
   function buildRows(fields) {
     const counts = {};
