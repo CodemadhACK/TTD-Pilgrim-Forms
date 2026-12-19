@@ -49,7 +49,11 @@
   const canonDigits = (t) => String(t || '').replace(/\D+/g, '');
   const canonId = (t) => String(t || '').replace(/[^0-9A-Za-z]+/g, '').toUpperCase();
 
+  const canonPlace = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
   function sameValue(type, current, target) {
+    if (type === 'g:email') return PF.collapse(current).toLowerCase() === PF.collapse(target).toLowerCase() && !!target;
+    if (type === 'g:pincode') return canonId(current) === canonId(target) && !!target;
+    if (type === 'g:country' || type === 'g:state' || type === 'g:city') return canonPlace(current) === canonPlace(target) && !!target;
     switch (type) {
       case 'name': return canonName(current) === canonName(target);
       case 'age': return canonDigits(current) === canonDigits(target) && canonDigits(current) !== '';
@@ -772,6 +776,128 @@
     return verifyRow(i, pilgrim).ok;
   }
 
+  /* ------------------------------------------------------------------ */
+  /* General Details: filled once per booking, below the pilgrim rows    */
+  /* ------------------------------------------------------------------ */
+  const GL = () => PF.GENERAL_LABELS;
+  function getGeneral(k) {
+    const g = PF.scan({ light: true }).general || {};
+    return g[k] && g[k] !== 'ambiguous' ? g[k] : null;
+  }
+  const placeMatcher = (target) => (txt) => {
+    const a = canonPlace(txt), b = canonPlace(target);
+    return !!b && (a === b || (b.length >= 4 && a.startsWith(b)));
+  };
+  /** Country / State / City may be a plain box or a list: open it; pick if a list shows,
+   *  otherwise type the value and pick from any list that appears while typing. */
+  async function chooseOrType(f, target, method) {
+    const el = f.el;
+    const matcher = placeMatcher(target);
+    const before = new Set(choiceElements(el));
+    const findPick = () => freshChoices(el, before).find((e) => matcher(PF.collapse(e.textContent))) || null;
+    if (method === 'real') await PF.real.click(el);
+    else { el.scrollIntoView({ block: 'nearest' }); mouseSeq(el, ['pointerdown', 'mousedown']); el.focus(); mouseSeq(el, ['pointerup', 'mouseup', 'click']); }
+    let pick = await waitFor(findPick, 350, 30);
+    const sawList = freshChoices(el, before).length > 0;
+    if (!pick && sawList) { closeMenus(el); try { el.blur(); } catch (e) { /* ignore */ } return { ok: false, reason: 'not-available' }; }
+    if (!pick) {
+      if (method === 'real') await PF.real.type(el, target);
+      else {
+        el.focus();
+        try { el.select(); } catch (e) { /* ignore */ }
+        let ok = false;
+        try { ok = document.execCommand('insertText', false, target); } catch (e) { ok = false; }
+        if (!ok) { setNative(el, target); fire(el, 'input', { data: target }); }
+      }
+      pick = await waitFor(findPick, 400, 30);
+    }
+    if (pick) {
+      if (method === 'real') await PF.real.click(pick);
+      else mouseSeq(pick, ['pointerover', 'mouseover', 'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']);
+      await sleep(40);
+    }
+    try { el.blur(); } catch (e) { /* ignore */ }
+    return { ok: true };
+  }
+
+  /** One General Details field, escalating input methods like the pilgrim fields. */
+  async function generalStep(k, target, methods) {
+    const type = 'g:' + k;
+    let lastReason = 'did-not-stick';
+    const first = getGeneral(k);
+    if (!first) return { ok: false, reason: 'missing' };
+    const place = k === 'country' || k === 'state' || k === 'city';
+    const isPick = first.kind !== 'text' || place;
+    methods = methods || (isPick ? pickMethods() : textMethods());
+    for (const m of methods) {
+      const f = getGeneral(k);
+      if (!f) return { ok: false, reason: 'missing' };
+      if (sameValue(type, readField(f), target) && !fieldError(f)) return { ok: true };
+      if (!PF.isEnabled(f.el)) return { ok: false, reason: 'disabled' };
+      try {
+        if (place && (f.kind === 'text' || f.kind === 'textDropdown')) {
+          const r = await chooseOrType(f, target, m === 'real' ? 'real' : 'events');
+          if (!r.ok) { if (r.reason === 'not-available') return r; lastReason = r.reason; continue; }
+        } else if (isPick) {
+          const r = await chooseWith(f, placeMatcher(target), target, m);
+          if (!r.ok) { if (r.reason === 'not-available') return r; lastReason = r.reason; continue; }
+        } else {
+          await typeWith(f.el, target, m);
+        }
+      } catch (e) { lastReason = 'real-failed:' + (e && e.message ? e.message : 'error'); continue; }
+      await sleep(isPick ? 60 : 30);
+      await waitFor(() => { const x = getGeneral(k); return x && sameValue(type, readField(x), target) && !fieldError(x); }, isPick ? 350 : 200, 25);
+      const x = getGeneral(k);
+      if (x && sameValue(type, readField(x), target)) {
+        const err = fieldError(x);
+        if (!err) { remember(isPick ? 'pick' : 'text', m); return { ok: true, method: m }; }
+        lastReason = 'page-error:' + err;
+      }
+    }
+    return { ok: false, reason: lastReason };
+  }
+
+  async function fillGeneral(general) {
+    const out = { filled: 0, attempted: 0, failed: [], notes: [], keys: [] };
+    if (!general) return out;
+    const s = PF.scan({ light: true });
+    for (const k of PF.GENERAL_FIELDS) {           // order matters: Country before State and City
+      const target = general[k];
+      if (!target) continue;
+      const fRaw = (s.general || {})[k];
+      if (fRaw === 'ambiguous') { out.notes.push(`General details — more than one ${GL()[k]} field found; left for you.`); continue; }
+      const f = getGeneral(k);
+      if (!f) continue;                             // this page doesn't ask for it
+      const cur = readField(f);
+      if (cur && !sameValue('g:' + k, cur, target)) { out.notes.push(`General details — ${GL()[k]} already has a different value; left as is.`); continue; }
+      out.attempted++;
+      out.keys.push(k);
+      const r = await generalStep(k, target);
+      if (r.ok) out.filled++;
+      else {
+        out.failed.push(k);
+        const reason = String(r.reason);
+        out.notes.push(reason === 'not-available' ? `General details — "${GL()[k]}" choice not offered; left for you.`
+          : reason.startsWith('page-error:') ? `General details — ${GL()[k]}: the page shows "${reason.slice(11)}".`
+          : reason === 'disabled' ? `General details — ${GL()[k]} is not editable yet.`
+          : `General details — ${GL()[k]} did not keep the filled value.`);
+      }
+    }
+    return out;
+  }
+
+  function verifyGeneral(general, keys) {
+    const bad = [];
+    if (!general) return bad;
+    (keys || PF.GENERAL_FIELDS).forEach((k) => {
+      if (!general[k]) return;
+      const f = getGeneral(k);
+      if (!f) return;
+      if (!sameValue('g:' + k, readField(f), general[k]) || fieldError(f)) bad.push(k);
+    });
+    return bad;
+  }
+
   function verifyRow(i, pilgrim) {
     const row = getRow(i);
     const targets = targetsFor(pilgrim);
@@ -914,16 +1040,20 @@
       return result;
     }
     const n = rows.length;
-    if ((s.ticketCount && s.ticketCount !== n) || profile.pilgrims.length !== n) {
+    // Rows must match the ticket count. A profile with MORE pilgrims than rows is fine: the first
+    // pilgrims are used in saved order (e.g. 2 tickets from a 3-pilgrim profile). Fewer pauses.
+    if ((s.ticketCount && s.ticketCount !== n) || profile.pilgrims.length < n) {
       result.status = 'mismatch';
-      result.messages.push(`Paused: tickets ${s.ticketCount === null ? 'not shown' : s.ticketCount}, pilgrim rows ${n}, profile "${profile.name}" has ${profile.pilgrims.length} pilgrim(s). Select a profile with ${s.ticketCount || n} pilgrim(s), then press Fill.`);
+      result.messages.push(`Paused: tickets ${s.ticketCount === null ? 'not shown' : s.ticketCount}, pilgrim rows ${n}, profile "${profile.name}" has ${profile.pilgrims.length} pilgrim(s). Select a profile with at least ${s.ticketCount || n} pilgrim(s), then press Fill.`);
       return result;
     }
+    const usedPilgrims = profile.pilgrims.slice(0, n);
+    result.usedFirst = profile.pilgrims.length > n ? n : 0;
 
     // The same ID number for two pilgrims in the group is never filled.
     const dup = {};
     const idKey = (p) => { const n = PF.idNumberOf(p); return n ? PF.normalizeIdType(p.idType) + ':' + n : ''; };
-    profile.pilgrims.forEach((p, i) => { const d = idKey(p); if (d) (dup[d] = dup[d] || []).push(i); });
+    usedPilgrims.forEach((p, i) => { const d = idKey(p); if (d) (dup[d] = dup[d] || []).push(i); });
 
     for (let i = 0; i < n; i++) {
       const p = profile.pilgrims[i];
@@ -939,6 +1069,12 @@
       }
       result.rows.push(r);
     }
+
+    // General Details: once for the whole booking, below the pilgrim rows.
+    const general = PF.cleanGeneral(profile.general);
+    const genTried = PF.GENERAL_FIELDS.filter((k) => general[k]);
+    let gen = { filled: 0, attempted: 0, failed: [], notes: [], keys: [] };
+    if (genTried.length) gen = await fillGeneral(general);
 
     // Final verification of every row; rows filled earlier get one more repair pass,
     // since filling later rows can make the page re-render earlier ones.
@@ -958,11 +1094,26 @@
       }
     });
     result.rows.forEach((r) => { if (r.status === 'preserved') allOk = false; });
+    if (gen.attempted) {
+      let gbad = verifyGeneral(general, gen.keys).filter((k) => !gen.failed.includes(k));
+      for (const k of gbad) {
+        const f = getGeneral(k);
+        if (f && (!readField(f) || sameValue('g:' + k, readField(f), general[k]))) await generalStep(k, general[k], canEscalate() ? ['real'] : null);
+      }
+      gbad = verifyGeneral(general, gen.keys);
+      gbad.forEach((k) => { if (!gen.failed.includes(k)) { gen.failed.push(k); gen.notes.push(`General details — ${GL()[k]} did not keep the filled value.`); } });
+      gen.filled = gen.attempted - gen.failed.length;
+      if (gen.failed.length) allOk = false;
+    }
+    result.general = { attempted: gen.attempted, filled: gen.filled, failed: gen.failed.length };
     result.rows.forEach((r) => result.messages.push(...r.messages));
     const filled = result.rows.filter((r) => r.status === 'filled').length;
     result.filled = filled;
     result.status = allOk ? 'filled' : filled ? 'partial' : 'paused';
-    result.messages.unshift(allOk ? `Filled and verified ${filled} of ${n} row(s).` : `Filled ${filled} of ${n} row(s); review the rows listed below.`);
+    result.messages.unshift(allOk ? `Filled and verified ${filled} of ${n} row(s).` : filled === n && gen.failed.length ? `Filled ${filled} of ${n} row(s); review the general details listed below.` : `Filled ${filled} of ${n} row(s); review the rows listed below.`);
+    if (result.usedFirst) result.messages.splice(1, 0, `The page has ${n} pilgrim row(s); used the first ${n} of ${profile.pilgrims.length} saved pilgrims.`);
+    if (gen.attempted && !gen.failed.length) result.messages.splice(1, 0, `General details: filled ${gen.filled} field(s).`);
+    result.messages.push(...gen.notes);
 
     if (allOk && mode === 'autoContinue') {
       const c = await tryContinue(pilgrimRows(PF.scan()), profile);

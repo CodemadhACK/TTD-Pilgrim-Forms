@@ -94,6 +94,29 @@
   }
   PF.classifyText = classifyText;
 
+  /* General Details (once per booking): Email, Country, State, City, Pincode. */
+  const GEN_RE = {
+    email: /\be-?mail\b/i,
+    pincode: /pin\s*-?\s*code|\bpin\b|postal\s*code|zip\s*code|post\s*code/i,
+    country: /\bcountry\b|\bnationality\b/i,
+    state: /\bstate\b/i,
+    city: /\bcity\b|\btown\b/i,
+  };
+  function classifyGeneralText(t) {
+    t = collapse(t).replace(/\*/g, ' ');
+    if (!t || t.length > 60) return null;
+    for (const k of ['email', 'pincode', 'country', 'state', 'city']) if (GEN_RE[k].test(t)) return k;
+    return null;
+  }
+  function hasAdornment(el) {
+    let box = el.parentElement;
+    for (let k = 0; k < 2 && box; k++, box = box.parentElement) {
+      if (box.querySelectorAll('input,select,textarea').length > 1) break;
+      if (box.querySelector('svg,[class*=adornment i],[class*=chevron i],[class*=arrow i],[class*=indicator i],[class*=caret i]')) return true;
+    }
+    return false;
+  }
+
   function classifyAttr(s) {
     s = String(s || '');
     if (!s) return null;
@@ -253,6 +276,15 @@
       if ((t === 'name' || t === 'age' || t === 'idNumber') && (c.kind === 'custom' || c.kind === 'select')) continue;
       return { type: t, via: src };
     }
+    // General Details fields
+    for (const [src, text] of sources) {
+      if (src === 'own-text') continue;
+      const g = src.startsWith('attr:') ? classifyGeneralText(String(text).replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_\-.\[\]]+/g, ' ')) : classifyGeneralText(text);
+      if (!g) continue;
+      let kind = c.kind;
+      if (c.kind === 'text' && (g === 'country' || g === 'state' || g === 'city') && (hasAdornment(c.el) || c.el.readOnly)) kind = 'textDropdown';
+      return { type: 'g:' + g, via: src, kind };
+    }
     return { type: null, via: null };
   }
 
@@ -333,7 +365,7 @@
     return idx.map((start, i) => {
       const end = i + 1 < idx.length ? idx[i + 1] : ordered.length;
       const seg = ordered.slice(i === 0 ? 0 : start, end);
-      const row = { index: i, container: groupBox(seg.map((f) => f.el)), fields: {}, ambiguous: [], grouping: 'page-order' };
+      const row = { index: i, container: groupBox(seg.filter((f) => FIELD_TYPES.includes(f.type)).map((f) => f.el)), fields: {}, ambiguous: [], grouping: 'page-order' };
       FIELD_TYPES.forEach((t) => {
         const list = seg.filter((f) => f.type === t);
         if (list.length === 1) row.fields[t] = list[0];
@@ -490,7 +522,8 @@
       else unclassified.push(c);
     });
     const { rows, anchorType, counts } = buildRows(fields);
-    if (light) return { at: Date.now(), light: true, controlsTotal: controls.length, fields, counts, anchorType, rows, isPilgrimForm: rows.some((r) => r.complete) };
+    const general = generalFields(fields, rows);
+    if (light) return { at: Date.now(), light: true, controlsTotal: controls.length, fields, counts, anchorType, rows, general, isPilgrimForm: rows.some((r) => r.complete) };
     const guards = pageGuards();
     const ticketCount = findTicketCount();
     const completeRows = rows.filter((r) => r.complete);
@@ -507,8 +540,39 @@
       serviceName: isPilgrimForm ? findServiceName() : null,
       isPilgrimForm,
       guards,
+      general,
       excluded: guards.excludedReasons.length > 0,
     };
+  }
+
+  /** General Details fields: page-level fields outside every pilgrim row (a row's own State or
+   *  Email is never used). One field per kind; two of the same kind outside rows = ambiguous. */
+  function generalFields(fields, rows) {
+    const pilgrimRows = rows.filter((r) => CORE_TYPES.filter((t) => r.fields[t]).length >= 2);
+    const inRow = (el) => pilgrimRows.some((r) => r.container.contains(el));
+    // Backstop for pages where one wrapper holds both the single pilgrim row and General Details:
+    // fields after a "General / Contact Details" heading that follows the last pilgrim field.
+    const after = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const coreEls = [];
+    pilgrimRows.forEach((r) => CORE_TYPES.concat(['idNumber']).forEach((t) => { if (r.fields[t]) coreEls.push(r.fields[t].el); }));
+    const lastCore = coreEls.sort((a, b) => (after(a, b) ? -1 : 1))[coreEls.length - 1] || null;
+    let heading = null;
+    if (lastCore) {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = walker.nextNode())) {
+        if (!/^(general|contact|communication|correspondence)\s*(details|information|info)?$/i.test(collapse(n.nodeValue))) continue;
+        if (n.parentElement && after(lastCore, n.parentElement) && isRendered(n.parentElement)) { heading = n.parentElement; break; }
+      }
+    }
+    const out = {};
+    PF.GENERAL_FIELDS.forEach((k) => {
+      const all = fields.filter((f) => f.type === 'g:' + k);
+      let list = all.filter((f) => !inRow(f.el));
+      if (!list.length && heading) list = all.filter((f) => after(heading, f.el));
+      out[k] = list.length === 1 ? list[0] : list.length > 1 ? 'ambiguous' : null;
+    });
+    return out;
   }
 
   PF.FIELD_TYPES = FIELD_TYPES;

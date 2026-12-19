@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Pilgrim Forms",
   "short_name": "Pilgrim Forms",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "Fills TTD Pilgrim Details rows from your saved pilgrim profiles, one pilgrim per row, with Aadhaar as Photo ID Proof.",
   "minimum_chrome_version": "116",
   "permissions": [

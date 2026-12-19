@@ -58,7 +58,7 @@
       const ttdButStuck = lastReason === 'inject-failed' || lastReason === 'no-response';
       setText('sTtd', ttdButStuck ? 'Not connected' : 'Not detected', 'no');
       setText('sForm', ttdButStuck ? 'Reload the TTD page (F5)' : 'Open ttdevasthanams.ap.gov.in');
-      ['sService', 'sTickets', 'sRows'].forEach((id) => setText(id, '—'));
+      ['sService', 'sTickets', 'sRows', 'sGeneral'].forEach((id) => setText(id, '—'));
       fillBtns.forEach((b) => (b.disabled = true));
       return;
     }
@@ -68,8 +68,11 @@
     setText('sService', st.serviceName || 'Not shown');
     setText('sTickets', st.ticketCount === null ? 'Not shown' : String(st.ticketCount));
     const size = st.profile ? st.profile.size : 0;
-    const rowsOk = st.pilgrimForm && st.rows === size && (st.ticketCount === null || st.ticketCount === st.rows);
-    setText('sRows', st.pilgrimForm ? `${st.rows}${st.rowsSeen !== st.rows ? ' of ' + st.rowsSeen : ''} · profile has ${size}` : '—', st.pilgrimForm ? (rowsOk ? 'yes' : 'no') : '');
+    const rowsOk = st.pilgrimForm && size >= st.rows && (st.ticketCount === null || st.ticketCount === st.rows);
+    const firstN = st.pilgrimForm && size > st.rows ? ` (first ${st.rows} used)` : '';
+    setText('sRows', st.pilgrimForm ? `${st.rows}${st.rowsSeen !== st.rows ? ' of ' + st.rowsSeen : ''} · profile has ${size}${firstN}` : '—', st.pilgrimForm ? (rowsOk ? 'yes' : 'no') : '');
+    const gSaved = st.profile ? st.profile.generalSaved || 0 : 0;
+    setText('sGeneral', st.generalFound ? `${st.generalFound} field(s) on page · ${gSaved} saved` : gSaved ? `not on this page · ${gSaved} saved` : 'not on this page');
     fillBtns.forEach((b) => (b.disabled = st.running));
     if (st.lastResult) renderResult(st.lastResult);
     else if (st.rowIssues && st.rowIssues.length) renderResult({ messages: st.rowIssues, status: 'paused' });

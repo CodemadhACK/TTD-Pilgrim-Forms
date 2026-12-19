@@ -229,7 +229,8 @@
       rows: rows.filter((r) => r.complete).length,
       rowsSeen: rows.length,
       rowIssues: rows.filter((r) => !r.complete).map((r) => `Row ${rows.indexOf(r) + 1} — ${PF.CORE_TYPES.filter((t) => !r.fields[t]).concat(r.ambiguous).map((t) => PF.FIELD_LABELS[t]).join(', ')} not recognised`),
-      profile: p ? { id: p.id, name: p.name, size: p.pilgrims.length } : null,
+      profile: p ? { id: p.id, name: p.name, size: p.pilgrims.length, generalSaved: PF.GENERAL_FIELDS.filter((k) => p.general && p.general[k]).length } : null,
+      generalFound: s.general ? PF.GENERAL_FIELDS.filter((k) => s.general[k] && s.general[k] !== 'ambiguous').length : 0,
       running,
       lastResult,
     };
@@ -257,6 +258,12 @@
         controlsOnPage: s.controlsTotal,
         classifiedFields: s.counts,
         rowAnchor: s.anchorType,
+        generalDetails: Object.fromEntries(PF.GENERAL_FIELDS.map((k) => {
+          const f = s.general && s.general[k];
+          if (!f) return [k, null];
+          if (f === 'ambiguous') return [k, 'ambiguous'];
+          return [k, { kind: f.kind, tag: f.el.tagName.toLowerCase(), labelSource: f.via, enabled: PF.isEnabled(f.el), hasValue: PF.collapse(PF.readField(f)) !== '' }];
+        })),
         rows: rows.map((r, i) => ({
           row: i + 1,
           complete: r.complete,
@@ -275,7 +282,7 @@
         trigger: lastResult.trigger, mode: lastResult.mode, status: lastResult.status,
         ticketCount: lastResult.ticketCount, rowCount: lastResult.rowCount, profileSize: lastResult.profileSize,
         rows: lastResult.rows.map((r) => ({ row: r.index + 1, status: r.status, verified: !!r.verified })),
-        durationMs: lastResult.ms, perf: lastResult.perf,
+        durationMs: lastResult.ms, perf: lastResult.perf, general: lastResult.general || null, usedFirst: lastResult.usedFirst || 0,
         messages: lastResult.messages.map(scrub),
       } : null,
     };

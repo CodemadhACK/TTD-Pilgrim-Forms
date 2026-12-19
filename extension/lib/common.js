@@ -131,10 +131,32 @@
   }
   PF.cleanPilgrim = cleanPilgrim;
 
+  /* General Details: one set per profile, filled once per booking below the pilgrim rows. */
+  PF.GENERAL_FIELDS = ['email', 'country', 'state', 'city', 'pincode'];
+  PF.GENERAL_LABELS = { email: 'Email Address', country: 'Country', state: 'State', city: 'City', pincode: 'Pincode' };
+  PF.cleanGeneral = function (g) {
+    g = g || {};
+    const out = {};
+    PF.GENERAL_FIELDS.forEach((k) => { out[k] = String(g[k] === undefined || g[k] === null ? '' : g[k]).replace(/\s+/g, ' ').trim(); });
+    return out;
+  };
+  /** All fields are optional; an empty field is simply not filled. Messages contain no data. */
+  PF.validateGeneral = function (g) {
+    g = PF.cleanGeneral(g);
+    const errors = [];
+    if (g.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(g.email)) errors.push('Email Address does not look like an email address');
+    const india = !g.country || /^india$/i.test(g.country);
+    if (g.pincode && india && !/^\d{6}$/.test(g.pincode.replace(/\s+/g, ''))) errors.push('Pincode must have 6 digits');
+    if (g.pincode && !india && !/^[A-Za-z0-9 -]{3,10}$/.test(g.pincode)) errors.push('Pincode / postal code looks invalid');
+    ['country', 'state', 'city'].forEach((k) => { if (g[k] && /\d/.test(g[k])) errors.push(`${PF.GENERAL_LABELS[k]} must not contain digits`); });
+    return { ok: errors.length === 0, errors };
+  };
+
   function cleanProfile(pr, i) {
     return {
       id: (pr && pr.id) || PF.uid(),
       name: String((pr && pr.name) || `Profile ${i + 1}`).trim() || `Profile ${i + 1}`,
+      general: PF.cleanGeneral(pr && pr.general),
       pilgrims: Array.isArray(pr && pr.pilgrims) ? pr.pilgrims.map(cleanPilgrim) : [],
     };
   }

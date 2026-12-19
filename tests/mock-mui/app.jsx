@@ -31,7 +31,10 @@ function TtdDropdown({ id, label, value, options, onChange }) {
         onClick={() => setOpen(true)}
         onChange={(e) => { setText(e.target.value); setOpen(true); }}
         onBlur={() => setTimeout(() => { setOpen(false); setText(valueRef.current); }, 150)}
-        slotProps={{ input: { endAdornment: <span className="ttd-chev" style={{ cursor: 'pointer', padding: '0 4px' }} onClick={() => setOpen((o) => !o)}>{open ? '⌃' : '⌄'}</span> } }} />
+        slotProps={{ input: { endAdornment: (
+          <svg className="ttd-chev" width="18" height="18" viewBox="0 0 24 24" style={{ cursor: 'pointer' }} onClick={() => setOpen((o) => !o)}>
+            <path d={open ? 'M7 14l5-5 5 5' : 'M7 10l5 5 5-5'} stroke="#555" strokeWidth="2" fill="none" />
+          </svg>) } }} />
       {/* Like the live page: the list stays in the page while closed, only made invisible. */}
       {(open || cfg.ddAlwaysRendered) && (
         <div className="ttd-list" style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: '#fff', borderRadius: 12, boxShadow: '0 4px 16px rgba(0,0,0,.15)', zIndex: 20, padding: '6px 0',
@@ -135,6 +138,9 @@ function PilgrimDetails() {
     return n;
   }));
   const all = rows.map((r, i) => fieldsFor(i, r, (k, v) => setField(i, k, v)));
+  const [gen, setGen] = useState(() => Object.assign({ email: '', country: '', state: '', city: '', pincode: '' }, cfg.prefillGeneral || {}));
+  window.__store.general = gen;
+  const setG = (k, v) => setGen((g) => Object.assign({}, g, { [k]: v }));
   return (
     <Card sx={{ borderRadius: 4 }}><CardContent sx={{ px: 3 }}>
       <Typography sx={{ fontWeight: 700, mb: 2 }}>Pilgrim Details</Typography>
@@ -145,6 +151,18 @@ function PilgrimDetails() {
             {cfg.rowTitles && <Typography variant="subtitle2" sx={{ mb: 1 }}>Pilgrim {i + 1}</Typography>}
             <Grid container spacing={3}>{all[i]}</Grid>
           </Box>))}
+      {cfg.general && (
+        <Box key={cfg.strict ? `gen|${gen.country}` : 'gen'} sx={{ mt: 3 }}>
+          <Typography sx={{ fontWeight: 700, mb: 2 }}>General Details</Typography>
+          <Grid container spacing={3}>
+            <Grid size={{ xs: 12, md: 4 }}>{textBox('g-email', 'Email Address', gen.email, (v) => setG('email', v))}</Grid>
+            <Grid size={{ xs: 12, md: 4 }}><Choice id="g-country" label="Country" value={gen.country} options={['India', 'Nepal', 'Sri Lanka', 'United States']} onChange={(v) => setG('country', v)} /></Grid>
+            <Grid size={{ xs: 12, md: 4 }}>{textBox('g-state', 'State', gen.state, (v) => setG('state', v))}</Grid>
+            <Grid size={{ xs: 12, md: 4 }}>{textBox('g-city', 'City', gen.city, (v) => setG('city', v))}</Grid>
+            <Grid size={{ xs: 12, md: 4 }}>{textBox('g-pin', 'Pincode', gen.pincode, (v) => setG('pincode', v.replace(/\D/g, '').slice(0, 6)), { maxLength: 6 })}</Grid>
+          </Grid>
+        </Box>
+      )}
       <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 3 }}>
         <Button variant="contained" onClick={() => { window.__store.continued = true; }}>Continue</Button>
       </Box>

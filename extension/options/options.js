@@ -144,6 +144,17 @@
     const tb = $('pilgrimRows');
     tb.textContent = '';
     p.pilgrims.forEach((pl, i) => pilgrimRow(pl, i, p.pilgrims.length).forEach((r) => tb.appendChild(r)));
+    p.general = PF.cleanGeneral(p.general);
+    document.querySelectorAll('[data-gkey]').forEach((inp) => { inp.value = p.general[inp.dataset.gkey] || ''; });
+    markGeneral(p);
+  }
+  function markGeneral(p) {
+    const v = PF.validateGeneral(p.general);
+    $('generalErr').textContent = v.ok ? '' : v.errors.join(' · ');
+    document.querySelectorAll('[data-gkey]').forEach((inp) => {
+      const label = PF.GENERAL_LABELS[inp.dataset.gkey];
+      inp.classList.toggle('bad', v.errors.some((e) => e.startsWith(label) || (inp.dataset.gkey === 'pincode' && /^Pincode/.test(e))));
+    });
   }
 
   function uniqueName(base) {
@@ -231,7 +242,7 @@
     $('setMode').addEventListener('change', (e) => { state.settings.continueMode = e.target.value; save(true); });
 
     $('newProfile').addEventListener('click', () => {
-      const pr = { id: PF.uid(), name: uniqueName('New profile'), pilgrims: [] };
+      const pr = { id: PF.uid(), name: uniqueName('New profile'), pilgrims: [], general: PF.cleanGeneral({ country: 'India' }) };
       state.profiles.push(pr);
       selectedId = pr.id;
       if (!state.activeId) state.activeId = pr.id;
@@ -256,6 +267,14 @@
       const last = rows[rows.length - 1];
       if (last) last.querySelector('input').focus();
     });
+    document.querySelectorAll('[data-gkey]').forEach((inp) => inp.addEventListener('input', () => {
+      const p = selected();
+      if (!p) return;
+      p.general = PF.cleanGeneral(p.general);
+      p.general[inp.dataset.gkey] = inp.value;
+      save();
+      markGeneral(p);
+    }));
     $('importFile').addEventListener('change', (e) => { if (e.target.files[0]) onImportFile(e.target.files[0]); });
     $('doImport').addEventListener('click', doImport);
     $('sampleLink').addEventListener('click', (e) => { e.preventDefault(); download('pilgrims-sample.csv', PF.SAMPLE_CSV, 'text/csv'); });

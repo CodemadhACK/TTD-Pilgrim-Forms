@@ -72,7 +72,7 @@ async function setStorage(profiles, settings, extra) {
     await chrome.storage.local.clear();
     const st = {
       pf_schema: 2,
-      pf_profiles: profiles.map((p, i) => ({ id: 'prof' + i, name: p.name, pilgrims: p.pilgrims.map((x, j) => Object.assign({ id: `pl${i}_${j}` }, x)) })),
+      pf_profiles: profiles.map((p, i) => ({ id: 'prof' + i, name: p.name, general: p.general, pilgrims: p.pilgrims.map((x, j) => Object.assign({ id: `pl${i}_${j}` }, x)) })),
       pf_activeProfileId: 'prof0',
       pf_settings: Object.assign({ autoFill: true, continueMode: 'fillOnly', showBanner: true }, settings || {}),
     };
@@ -269,6 +269,101 @@ async function main() {
     const r = await sw.evaluate(async () => { try { await self.PF_runReal({ id: 1, url: 'https://example.org/x' }, [{ op: 'type', text: 'a' }]); return 'ran'; } catch (e) { return e.message; } });
     assertEq(r, 'not a TTD tab', 'refused');
     checks.push('debugger input only for https://ttdevasthanams.ap.gov.in tabs');
+  });
+
+  /* ---------- General Details (once per booking) and partial groups (19 Dec) ---------- */
+  const GEN = { email: 'family@example.com', country: 'India', state: 'Andhra Pradesh', city: 'Tirupati', pincode: '517501' };
+  const LIVE = { mui: true, dropdown: 'ttd', ddAlwaysRendered: true, idOptions: ['Aadhaar Card', 'Passport'], general: true };
+  await test('General Details filled once below the pilgrim rows (1 ticket)', 'simulated', async (checks) => {
+    await setStorage([{ name: 'Gowtham', pilgrims: P1, general: GEN }]);
+    const page = await open('/spat/pilgrim-details', Object.assign({ tickets: 1 }, LIVE));
+    const msg = await waitResult(page);
+    assert(/Filled and verified 1 of 1/.test(msg) && /General details: filled 5 field\(s\)/.test(msg), 'banner: ' + msg);
+    assertEq(await page.evaluate(() => window.__store.general), GEN, 'general details recorded by the page');
+    assertEq((await storeRows(page))[0], Object.assign(expectRow(P1[0]), { idType: 'Aadhaar Card' }), 'pilgrim row');
+    const st = await (async () => { const pop = await openPopup(page); const t = await pop.$eval('#sGeneral', (e) => e.textContent); await pop.close(); return t; })();
+    assertEq(st, '5 field(s) on page · 5 saved', 'popup');
+    checks.push('Email, Country (dropdown), State, City, Pincode filled once; popup: ' + st);
+  });
+
+  await test('General Details on the strict page (real typing/clicks needed), 3 tickets', 'simulated', async (checks) => {
+    await setStorage([{ name: 'Family', pilgrims: P3, general: GEN }]);
+    const page = await open('/spat/pilgrim-details', Object.assign({ tickets: 3, strict: true, strictClicks: true }, LIVE));
+    const msg = await waitResult(page, 90000);
+    assert(/Filled and verified 3 of 3/.test(msg), 'banner: ' + msg);
+    await page.waitForTimeout(800);
+    assertEq(await page.evaluate(() => window.__store.general), GEN, 'general details recorded by the page');
+    const rows = await storeRows(page);
+    P3.forEach((p, i) => assertEq(rows[i], Object.assign(expectRow(p), { idType: 'Aadhaar Card' }), 'row ' + (i + 1)));
+    checks.push('15 pilgrim values + 5 general details recorded by a page that accepts only real input');
+  });
+
+  await test('2 pilgrims selected on TTD, 3 saved in the profile → first 2 filled', 'simulated', async (checks) => {
+    await setStorage([{ name: 'Family', pilgrims: P3, general: GEN }]);
+    const page = await open('/spat/pilgrim-details', Object.assign({ tickets: 2 }, LIVE));
+    const msg = await waitResult(page);
+    assert(/Filled and verified 2 of 2/.test(msg) && /used the first 2 of 3 saved pilgrims/.test(msg), 'banner: ' + msg);
+    const rows = await storeRows(page);
+    assertEq(rows.length, 2, 'two rows');
+    [0, 1].forEach((i) => assertEq(rows[i], Object.assign(expectRow(P3[i]), { idType: 'Aadhaar Card' }), 'row ' + (i + 1)));
+    const pop = await openPopup(page);
+    const r = await pop.$eval('#sRows', (e) => e.textContent);
+    assertEq(r, '2 · profile has 3 (first 2 used)', 'popup rows');
+    checks.push('rows 1–2 = saved pilgrims 1–2; pilgrim 3 not used; popup: ' + r);
+  });
+
+  await test('General Details: a value TTD already filled (different email) is kept', 'simulated', async (checks) => {
+    await setStorage([{ name: 'Gowtham', pilgrims: P1, general: GEN }]);
+    const page = await open('/spat/pilgrim-details', Object.assign({ tickets: 1, prefillGeneral: { email: 'account@example.org' } }, LIVE));
+    const msg = await waitResult(page);
+    assert(/Filled and verified 1 of 1/.test(msg) && /Email Address already has a different value; left as is/.test(msg), 'banner: ' + msg);
+    const g = await page.evaluate(() => window.__store.general);
+    assertEq(g, Object.assign({}, GEN, { email: 'account@example.org' }), 'email kept, others filled');
+    checks.push('existing email kept; Country/State/City/Pincode filled');
+  });
+
+  await test('Profile without General Details: those fields are left empty, rows still fill', 'simulated', async (checks) => {
+    await setStorage([{ name: 'Gowtham', pilgrims: P1 }]);
+    const page = await open('/spat/pilgrim-details', Object.assign({ tickets: 1 }, LIVE));
+    const msg = await waitResult(page);
+    assert(/Filled and verified 1 of 1/.test(msg) && !/General details/.test(msg), 'banner: ' + msg);
+    assertEq(await page.evaluate(() => window.__store.general), { email: '', country: '', state: '', city: '', pincode: '' }, 'general untouched');
+    checks.push('general details untouched; no warnings');
+  });
+
+  await test('Srivari: per-pilgrim State fields untouched, General Details State filled', 'simulated', async (checks) => {
+    await setStorage([{ name: 'Family', pilgrims: P3, general: GEN }]);
+    const page = await open('/srivari/pilgrim-info', Object.assign({ tickets: 3, title: 'Srivari Darshan', rowTitles: true, extraFields: true,
+      labels: { name: 'Pilgrim Name', idType: 'ID Proof Type', idNumber: 'ID Proof Number' } }, LIVE));
+    const msg = await waitResult(page);
+    assert(/Filled and verified 3 of 3/.test(msg), 'banner: ' + msg);
+    const rows = await storeRows(page);
+    assert(rows.every((r) => !r.state && !r.mobile), 'per-row State/Mobile untouched');
+    assertEq(await page.evaluate(() => window.__store.general), GEN, 'general details');
+    checks.push('row-level State and Mobile untouched; General Details all 5 filled');
+  });
+
+  await test('Manage profiles: General Details saved per profile; diagnostics never include them', 'simulated', async (checks) => {
+    await setStorage([{ name: 'Family', pilgrims: [P3[0]] }]);
+    const opt = await ctx.newPage();
+    await opt.goto(`chrome-extension://${new URL(sw.url()).host}/options/options.html`);
+    await opt.waitForSelector('#gEmail');
+    await opt.fill('#gEmail', 'family@example.com'); await opt.fill('#gCountry', 'India'); await opt.fill('#gState', 'Andhra Pradesh');
+    await opt.fill('#gCity', 'Tirupati'); await opt.fill('#gPincode', '5175');
+    await opt.waitForTimeout(600);
+    assert(/Pincode must have 6 digits/.test(await opt.$eval('#generalErr', (e) => e.textContent)), 'pincode validation shown');
+    await opt.fill('#gPincode', '517501'); await opt.waitForTimeout(700);
+    const g = await sw.evaluate(async () => (await chrome.storage.local.get('pf_profiles')).pf_profiles[0].general);
+    assertEq(Object.fromEntries(Object.keys(GEN).map((k) => [k, g[k]])), GEN, 'saved');
+    const page = await open('/spat/pilgrim-details', Object.assign({ tickets: 1 }, LIVE));
+    await waitResult(page);
+    const pop = await openPopup(page);
+    await pop.click('#diag');
+    await pop.waitForFunction(() => document.body.hasAttribute('data-diagnostics'));
+    const text = await pop.evaluate(() => document.body.getAttribute('data-diagnostics'));
+    for (const bad of ['family@example.com', 'Tirupati', '517501', 'Andhra']) assert(!text.includes(bad), 'diagnostics leaked ' + bad);
+    assert(/"generalDetails"/.test(text) && /"email": \{/.test(text), 'diagnostics list general fields');
+    checks.push('saved per profile with validation; diagnostics show field types only');
   });
 
   /* ---------- Speed (fill time measured by the extension itself) ---------- */
