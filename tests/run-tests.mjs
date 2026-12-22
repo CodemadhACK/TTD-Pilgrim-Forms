@@ -273,6 +273,45 @@ async function main() {
     checks.push('debugger input only for https://ttdevasthanams.ap.gov.in tabs');
   });
 
+  /* ---------- One ticket for two people (Kalyanam / couple sevas, 22 Dec live report) ---------- */
+  const COUPLE = { mui: true, dropdown: 'ttd', ddAlwaysRendered: true, idOptions: ['Aadhaar Card', 'Passport'], general: true,
+    title: 'Abhishekam on Saturday', countLabel: 'No. of Tickets', padCount: true };
+  const CGEN = { email: 'family@example.com', country: 'India', state: 'Telangana', city: 'Hyderabad', pincode: '500084' };
+  const DAD = [{ name: 'Narayana Rao', age: '61', gender: 'Male', aadhaar: '0851 1523 3561' }, { name: 'Sarada Devi', age: '57', gender: 'Female', aadhaar: '1222 3333 4444' }];
+  await test('Couple seva: "No. of Tickets 01" with 2 pilgrim rows → both rows filled', 'simulated', async (checks) => {
+    await setStorage([{ name: 'dad', pilgrims: DAD, general: CGEN }]);
+    const page = await open('/seva/couple', Object.assign({ tickets: 2, ticketsShown: 1 }, COUPLE));
+    const msg = await waitResult(page);
+    assert(/Filled and verified 2 of 2/.test(msg) && /1 ticket\(s\) cover 2 pilgrims/.test(msg), 'banner: ' + msg);
+    const rows = await storeRows(page);
+    DAD.forEach((p, i) => assertEq(rows[i], Object.assign(expectRow(p), { idType: 'Aadhaar Card' }), 'row ' + (i + 1)));
+    const pop = await openPopup(page);
+    const st = await pop.evaluate(() => ({ tickets: sTickets.textContent, rows: sRows.textContent, cls: sRows.className }));
+    assertEq(st, { tickets: '1', rows: '2 · profile has 2', cls: 'yes' }, 'popup');
+    checks.push('banner: "1 ticket(s) cover 2 pilgrims on this page; filled all 2 rows"; popup tickets 1, rows 2 (green)');
+  });
+
+  await test('Couple seva with row 1 already filled (as in the live screenshot) → row 1 kept, row 2 filled', 'simulated', async (checks) => {
+    await setStorage([{ name: 'dad', pilgrims: DAD, general: CGEN }]);
+    const pre = { name: 'Narayana Rao', age: '61', gender: 'Male', idType: 'Aadhaar Card', idNumber: '085115233561' };
+    const page = await open('/seva/couple', Object.assign({ tickets: 2, ticketsShown: 1, prefill: { 0: pre } }, COUPLE));
+    const msg = await waitResult(page);
+    assert(/Filled and verified 2 of 2/.test(msg), 'banner: ' + msg);
+    const rows = await storeRows(page);
+    assertEq(rows[0], pre, 'row 1 unchanged');
+    assertEq(rows[1], Object.assign(expectRow(DAD[1]), { idType: 'Aadhaar Card' }), 'row 2');
+    checks.push('row 1 already matched pilgrim 1 and was left as is; row 2 filled with pilgrim 2');
+  });
+
+  await test('Rows really missing (3 tickets, only 2 rows ever appear) → pause with a clear message', 'simulated', async (checks) => {
+    await setStorage([{ name: 'Family', pilgrims: P3, general: CGEN }]);
+    const page = await open('/seva/missing', Object.assign({ tickets: 2, ticketsShown: 3 }, COUPLE));
+    const msg = await waitResult(page, 40000);
+    assert(/shows 3 ticket\(s\) but only 2 pilgrim row\(s\) appeared/.test(msg), 'banner: ' + msg);
+    assert((await storeRows(page)).every((r) => !r.name), 'nothing filled');
+    checks.push('paused: ' + msg.split('\n')[0]);
+  });
+
   /* ---------- Replica of the live Seva Electronic DIP form (inspected 19 Dec) ---------- */
   const DIP_URL = '/seva-dip/seva-dip-form?flow=seva-dip&flowIdentifier=seva-dip&section=seva-dip-process';
   const DIP_GEN = { email: 'family@example.com', country: 'India', state: 'Andhra Pradesh', city: 'Punganur', pincode: '517247' };
@@ -657,7 +696,7 @@ async function main() {
     await setStorage([{ name: 'Couple', pilgrims: P3.slice(0, 2) }]);
     const page = await open('/darshan/pilgrim-details', { tickets: 3, variant: 'custom' });
     const msg = await waitResult(page);
-    assert(/tickets 3, pilgrim rows 3, profile "Couple" has 2/.test(msg), 'banner: ' + msg);
+    assert(/the page has 3 pilgrim row\(s\), but profile "Couple" has 2 pilgrim\(s\)/.test(msg), 'banner: ' + msg);
     checks.push('message: ' + msg.split('\n')[0]);
     const rows = await storeRows(page);
     assert(rows.every((r) => !r.name && !r.idType && !r.idNumber), 'no row may be filled');

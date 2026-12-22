@@ -1,4 +1,4 @@
-# TTD Pilgrim Forms 1.0.10
+# TTD Pilgrim Forms 1.0.11
 
 By Gowtham Pulivendula.
 
@@ -10,7 +10,7 @@ TTD Pilgrim Forms is a Chrome extension (Manifest V3) that fills the TTD **Pilgr
 
 ## Install (first time)
 
-1. Unzip `TTD-Pilgrim-Forms-1.0.10.zip` into a folder you will keep, for example `Documents/TTD Pilgrim Forms`. Chrome loads the extension from this folder, so don't delete it.
+1. Unzip `TTD-Pilgrim-Forms-1.0.11.zip` into a folder you will keep, for example `Documents/TTD Pilgrim Forms`. Chrome loads the extension from this folder, so don't delete it.
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
 3. Click **Load unpacked** and select the unzipped folder (the one that contains `manifest.json`).
 4. Pin the extension from the puzzle-piece menu. The profile page opens on first install.
@@ -39,7 +39,7 @@ All three triggers (automatic, button and Alt+A) use the same detection and fill
 
 ### Rules the filler follows
 
-- Row *n* gets saved pilgrim *n*. If the profile has more pilgrims than the page has rows (for example 2 tickets from a 3-pilgrim profile), the first pilgrims are used, in saved order. Nothing is filled when the profile has fewer pilgrims than rows, or when the ticket count and the number of rows disagree. The banner then shows all three numbers, so you can pick the right profile.
+- Row *n* gets saved pilgrim *n*. If the profile has more pilgrims than the page has rows (for example 2 tickets from a 3-pilgrim profile), the first pilgrims are used, in saved order. The page's pilgrim rows decide how many pilgrims are filled: one ticket can cover two people (Kalyanam and other couple sevas), so 1 ticket with 2 rows fills both rows. Nothing is filled when the profile has fewer pilgrims than rows, or when fewer rows appear than the ticket count. The banner then shows all three numbers, so you can pick the right profile.
 - **General Details** (Email Address, Country, State, City, Pincode) is filled once per booking, in the section below the pilgrim rows. Save it per profile in Manage profiles and leave any box empty to skip it. A value the page already shows (for example your account email) is kept. Fields of the same name inside a pilgrim row are never used.
 - Photo ID Proof is the pilgrim's saved proof. For Aadhaar it accepts "Aadhaar", "Aadhar", "Aadhaar Card" and "Aadhar Card"; for Passport, "Passport". Capitalisation and position in the list don't matter. If the saved proof isn't offered, the row is left untouched; the other proof is never substituted.
 - Before it changes anything, it checks the row. If the row already holds different details (such as Passport, a different number, or your own edit), the row is left untouched and outlined in red for review.
@@ -58,6 +58,10 @@ Some pages only accept values from a real person. The live Sri PAT page showed t
 After each row, and again at the end, it waits a moment and re-enters anything the page dropped. Real input only ever runs on `https://ttdevasthanams.ap.gov.in` tabs; the background refuses any other tab.
 
 Other choices in the popup and Manage profiles: **Always real keyboard & mouse**, or **Page events only** (fastest, but strict pages drop the values).
+
+## Changes in 1.0.11
+
+- **Couple sevas (Kalyanam and similar):** the page can show "No. of Tickets 01" with two pilgrim rows. The extension used to pause on that mismatch; now the rows decide how many pilgrims are filled. The ticket count is only used to wait until at least that many rows have appeared. It still pauses when fewer rows appear than tickets, or when the profile has fewer pilgrims than rows.
 
 ## Changes in 1.0.10 — Seva Electronic DIP
 

@@ -68,7 +68,7 @@
     setText('sService', st.serviceName || 'Not shown');
     setText('sTickets', st.ticketCount === null ? 'Not shown' : String(st.ticketCount));
     const size = st.profile ? st.profile.size : 0;
-    const rowsOk = st.pilgrimForm && size >= st.rows && (st.ticketCount === null || st.ticketCount === st.rows);
+    const rowsOk = st.pilgrimForm && size >= st.rows && (st.ticketCount === null || st.rows >= st.ticketCount);
     const firstN = st.pilgrimForm && size > st.rows ? ` (first ${st.rows} used)` : '';
     setText('sRows', st.pilgrimForm ? `${st.rows}${st.rowsSeen !== st.rows ? ' of ' + st.rowsSeen : ''} · profile has ${size}${firstN}` : '—', st.pilgrimForm ? (rowsOk ? 'yes' : 'no') : '');
     const gSaved = st.profile ? st.profile.generalSaved || 0 : 0;

@@ -1,0 +1,218 @@
+[
+  {
+    "label": "Sri PAT (live-style), 1 ticket",
+    "fields": 5,
+    "runs": [
+      {
+        "ms": 836,
+        "ok": true,
+        "scans": 6,
+        "scanMs": 4
+      },
+      {
+        "ms": 831,
+        "ok": true,
+        "scans": 6,
+        "scanMs": 4
+      },
+      {
+        "ms": 832,
+        "ok": true,
+        "scans": 6,
+        "scanMs": 4
+      }
+    ]
+  },
+  {
+    "label": "Sri PAT (live-style), 3 tickets",
+    "fields": 15,
+    "runs": [
+      {
+        "ms": 2288,
+        "ok": true,
+        "scans": 16,
+        "scanMs": 15
+      },
+      {
+        "ms": 2283,
+        "ok": true,
+        "scans": 16,
+        "scanMs": 15
+      },
+      {
+        "ms": 2318,
+        "ok": true,
+        "scans": 16,
+        "scanMs": 17
+      }
+    ]
+  },
+  {
+    "label": "Sri PAT (live-style), 6 tickets",
+    "fields": 30,
+    "runs": [
+      {
+        "ms": 4628,
+        "ok": true,
+        "scans": 31,
+        "scanMs": 57
+      },
+      {
+        "ms": 4541,
+        "ok": true,
+        "scans": 31,
+        "scanMs": 52
+      },
+      {
+        "ms": 4609,
+        "ok": true,
+        "scans": 31,
+        "scanMs": 53
+      }
+    ]
+  },
+  {
+    "label": "Sri PAT + General Details, 3 tickets",
+    "fields": 20,
+    "runs": [
+      {
+        "ms": 4310,
+        "ok": true,
+        "scans": 21,
+        "scanMs": 30
+      },
+      {
+        "ms": 4193,
+        "ok": true,
+        "scans": 21,
+        "scanMs": 29
+      },
+      {
+        "ms": 4249,
+        "ok": true,
+        "scans": 21,
+        "scanMs": 27
+      }
+    ]
+  },
+  {
+    "label": "Strict page (real input needed), 1 ticket",
+    "fields": 5,
+    "runs": [
+      {
+        "ms": 1866,
+        "ok": true,
+        "scans": 8,
+        "scanMs": 6
+      },
+      {
+        "ms": 1400,
+        "ok": true,
+        "scans": 6,
+        "scanMs": 4
+      },
+      {
+        "ms": 1388,
+        "ok": true,
+        "scans": 6,
+        "scanMs": 4
+      }
+    ]
+  },
+  {
+    "label": "Strict page (real input needed), 3 tickets",
+    "fields": 15,
+    "runs": [
+      {
+        "ms": 3867,
+        "ok": true,
+        "scans": 18,
+        "scanMs": 18
+      },
+      {
+        "ms": 3418,
+        "ok": true,
+        "scans": 16,
+        "scanMs": 19
+      },
+      {
+        "ms": 3432,
+        "ok": true,
+        "scans": 16,
+        "scanMs": 19
+      }
+    ]
+  },
+  {
+    "label": "Srivari-style, 3 tickets",
+    "fields": 15,
+    "runs": [
+      {
+        "ms": 2338,
+        "ok": true,
+        "scans": 16,
+        "scanMs": 23
+      },
+      {
+        "ms": 2317,
+        "ok": true,
+        "scans": 16,
+        "scanMs": 20
+      },
+      {
+        "ms": 2350,
+        "ok": true,
+        "scans": 16,
+        "scanMs": 23
+      }
+    ]
+  },
+  {
+    "label": "Seva Electronic DIP replica + General, 1 person",
+    "fields": 10,
+    "runs": [
+      {
+        "ms": 4751,
+        "ok": true,
+        "scans": 11,
+        "scanMs": 8
+      },
+      {
+        "ms": 2406,
+        "ok": true,
+        "scans": 10,
+        "scanMs": 7
+      },
+      {
+        "ms": 2395,
+        "ok": true,
+        "scans": 10,
+        "scanMs": 7
+      }
+    ]
+  },
+  {
+    "label": "Seva Electronic DIP replica + General, 2 persons",
+    "fields": 15,
+    "runs": [
+      {
+        "ms": 5612,
+        "ok": true,
+        "scans": 16,
+        "scanMs": 13
+      },
+      {
+        "ms": 3254,
+        "ok": true,
+        "scans": 15,
+        "scanMs": 14
+      },
+      {
+        "ms": 3294,
+        "ok": true,
+        "scans": 15,
+        "scanMs": 13
+      }
+    ]
+  }
+]

@@ -1068,9 +1068,12 @@
         const x = PF.scan();
         const rows = pilgrimRows(x);
         const complete = rows.filter((r) => r.complete).length;
-        if (x.ticketCount && complete >= x.ticketCount && complete === rows.length) return x;
         if (complete !== last) { last = complete; stableSince = Date.now(); return null; }
-        if (!x.ticketCount && complete === rows.length && Date.now() - stableSince >= 350) return x;
+        // Rows decide how many pilgrims to fill (one ticket can cover two people, e.g. Kalyanam).
+        // The ticket count is only a minimum: wait until at least that many rows are complete.
+        const enough = !x.ticketCount || complete >= x.ticketCount;
+        const stable = Date.now() - stableSince >= (x.ticketCount && complete === x.ticketCount ? 200 : 350);
+        if (enough && complete === rows.length && stable) return x;
         return null;
       }, opts.waitRows || 10000, 60);
     };
@@ -1089,11 +1092,18 @@
       return result;
     }
     const n = rows.length;
-    // Rows must match the ticket count. A profile with MORE pilgrims than rows is fine: the first
-    // pilgrims are used in saved order (e.g. 2 tickets from a 3-pilgrim profile). Fewer pauses.
-    if ((s.ticketCount && s.ticketCount !== n) || profile.pilgrims.length < n) {
+    // The page's pilgrim rows decide how many pilgrims are filled. More rows than tickets is fine:
+    // one ticket can cover two people (e.g. Kalyanam, couple sevas). Pause when rows are missing
+    // (fewer rows than tickets) or the profile has fewer pilgrims than rows. A profile with MORE
+    // pilgrims than rows uses the first ones in saved order.
+    if (s.ticketCount && n < s.ticketCount) {
       result.status = 'mismatch';
-      result.messages.push(`Paused: tickets ${s.ticketCount === null ? 'not shown' : s.ticketCount}, pilgrim rows ${n}, profile "${profile.name}" has ${profile.pilgrims.length} pilgrim(s). Select a profile with at least ${s.ticketCount || n} pilgrim(s), then press Fill.`);
+      result.messages.push(`Paused: the page shows ${s.ticketCount} ticket(s) but only ${n} pilgrim row(s) appeared. Wait for the form to finish loading, then press Fill.`);
+      return result;
+    }
+    if (profile.pilgrims.length < n) {
+      result.status = 'mismatch';
+      result.messages.push(`Paused: the page has ${n} pilgrim row(s)${s.ticketCount && s.ticketCount !== n ? ` for ${s.ticketCount} ticket(s)` : ''}, but profile "${profile.name}" has ${profile.pilgrims.length} pilgrim(s). Select a profile with at least ${n} pilgrim(s), then press Fill.`);
       return result;
     }
     const usedPilgrims = profile.pilgrims.slice(0, n);
@@ -1161,6 +1171,7 @@
     result.status = allOk ? 'filled' : filled ? 'partial' : 'paused';
     result.messages.unshift(allOk ? `Filled and verified ${filled} of ${n} row(s).` : filled === n && gen.failed.length ? `Filled ${filled} of ${n} row(s); review the general details listed below.` : `Filled ${filled} of ${n} row(s); review the rows listed below.`);
     if (result.usedFirst) result.messages.splice(1, 0, `The page has ${n} pilgrim row(s); used the first ${n} of ${profile.pilgrims.length} saved pilgrims.`);
+    if (s.ticketCount && n > s.ticketCount) result.messages.splice(1, 0, `${s.ticketCount} ticket(s) cover ${n} pilgrims on this page; filled all ${n} rows.`);
     if (gen.attempted && !gen.failed.length) result.messages.splice(1, 0, `General details: filled ${gen.filled} field(s).`);
     result.messages.push(...gen.notes);
 

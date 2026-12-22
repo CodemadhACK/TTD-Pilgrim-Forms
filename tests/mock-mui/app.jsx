@@ -107,7 +107,7 @@ function fieldsFor(i, r, set) {
 }
 
 function DarshanDetails() {
-  const items = [['Darshan Date', '16/12/2026'], ['Darshan Slot', '9:00 AM'], [cfg.countLabel, String(cfg.tickets)], ['Total Cost', '₹' + 200 * cfg.tickets]];
+  const items = [['Darshan Date', '16/12/2026'], ['Darshan Slot', '9:00 AM'], [cfg.countLabel, String(cfg.ticketsShown || cfg.tickets).padStart(cfg.padCount ? 2 : 1, '0')], ['Total Cost', '₹' + 200 * cfg.tickets]];
   return (
     <Card sx={{ borderRadius: 4, mb: 3 }}><CardContent sx={{ px: 4 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
